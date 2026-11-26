@@ -19,7 +19,7 @@ int main() {
 	specs.ApplicationVersion = 0.001f;
 	specs.AppDebugging = false;
 	Application::InitApplication(specs);
-	Application::AddLayer<AssetTestingLayer>();
+	Application::AddLayer<TestingLayer>();
 	
 	Application::Run();
 	

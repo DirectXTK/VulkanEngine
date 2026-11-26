@@ -41,7 +41,7 @@ public:
     template<typename REMOVEL>
     static void RemoveLayer(){Application::GetApplication()->m_LayerController.QueueRemoveLayer<REMOVEL>();}
     template<typename LAYER>
-    static LAYER* GetLayer(){Application::GetApplication()->m_LayerController.GetLayer<LAYER>();}
+    static LAYER* GetLayer(){return Application::GetApplication()->m_LayerController.GetLayer<LAYER>();}
 
     static float GetDeltaTime() { return (float)GetApplication()->m_DeltaTime; }
 
@@ -92,6 +92,7 @@ public:
     //position needs to be Float2 and size must be Float2.
     static void RunCollisionAsync(void* objData,uint32_t posOffset,uint32_t sizeOffset,uint64_t objCount,uint64_t stride,int32_t isCollidedOffset=-1);
 
+
     static void RunAStar();
 
     static PathAgentHandle CreatePathAgent(const Float2& position,const Float2& size,const AgentType& type);
@@ -109,6 +110,8 @@ public:
     static void SetRendererThreadFrameTime(const float& frameTime){Application::GetApplication()->m_RendererThreadFrameTime = frameTime;}
     static float GetRendererThreadFrameTime(){return Application::GetApplication()->m_RendererThreadFrameTime;}
 
+    static void SetCursor(Core::Cursor cursor,Asset<Texture> customCursor = Asset<Texture>());
+
     //make this private/protected
     static void UpdateContent(uint32_t index);
 
@@ -121,12 +124,12 @@ private:
     void UpdateRendererStatistics();
     static void Shutdown();
     static void UpdateGlobalTimers();
-
+    static void LoadEngineResources();
     //Debug
    static void LogSystemAndAppInformation();
     static Application* m_Application;
 
-
+    static void PauseApplication();
 
     Window* m_Window{};
 
@@ -146,6 +149,7 @@ private:
     ParticleSystem m_ParticleSystem{};
 
     //Timer
+    //Global application pause.
     struct GlobalTimerData{
         float TimerTime{};
         void(*CallbackFn)(void*){};

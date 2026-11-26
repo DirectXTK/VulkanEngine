@@ -1,5 +1,9 @@
 #pragma once
 #include "RendCore.h"
+namespace Core{
+    enum class Cursor{ARROW,BEAM,HAND,CUSTOM}; 
+
+}
 class Window{
 public:
  Window(uint32_t Width,uint32_t Height,std::string name);

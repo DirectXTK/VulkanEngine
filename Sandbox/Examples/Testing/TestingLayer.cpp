@@ -51,11 +51,19 @@ void TestingLayer::OnTextEvent(TextEvent& event){
     Core::Log("TextMessage",event.KeyChar);
 }
 void TestingLayer::OnRender(double deltime){
-    Renderer* render =Application::GetRenderer();
-    render->DrawQuad({0.0f,0.0f,0.0f},{1.0f,0.0f,0.0f,1.0f},{0.1f,0.1f},0);
+    Render* render= Application::GetRender();
+    render->DrawQuad({0.0f,0.0f},{1.0f,0.0f,0.0f,1.0f},{0.1f,0.1f},0);
 }
 void TestingLayer::OnGUI()
 {
+    GUIRenderer* gui = Application::GetGUIRenderer();
+    if(gui->Button("PAUSE","PAUSE",{-0.2f,0.0f},{1.0f,1.0f,1.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,false)){
+        PauseEvent event{};
+        event.m_AllEvents = false;
+        event.m_PausedLayer = Application::GetLayer<MenuLayer>();
+        Application::SetCursor(Core::Cursor::HAND);
+        Application::DispatchEvent(event);
+    }
 }
 
 void TestingLayer::OnDestroy()
@@ -91,8 +99,8 @@ void MenuLayer::OnKeyBoardEvent(KeyBoardEvent& event){
     }
 }
 void MenuLayer::OnRender(double deltaTime){
-    Renderer* render =Application::GetRenderer();
-    render->DrawQuad({0.0f,0.0f,0.0f},{0.0f,0.0f,1.0f,1.0f},{0.3f,0.05f},0);
+    Render* render= Application::GetRender();
+    render->DrawQuad({0.3f,0.0f},{0.2f,1.0f,0.0f,1.0f},{0.1f,0.1f},0);
 }
 
 

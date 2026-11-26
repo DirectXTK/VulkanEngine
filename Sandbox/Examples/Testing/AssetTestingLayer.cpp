@@ -7,7 +7,7 @@ void PizdaMne123(void* lafa){
     Core::Log("VSIO NX");
 }
 void AssetTestingLayer::OnCreate(){
-    {
+    
     Core::DLLLazy loader{};
     Application::GetAssetManager()->LoadAsset<Core::DLL>("/users/jimy/Repos/DLLProgram/DLLProject/bin/Debug/BLEC.so","DJ");
 
@@ -32,8 +32,7 @@ void AssetTestingLayer::OnCreate(){
         Core::Log("Still here");
     }
 
-}
-
+    Application::SetGlobalTimer(Core::GetStringHash("LAFA"),SEC(45));
 }
 void AssetTestingLayer::OnEvent(Event& event){
     if(event.GetEventType() == EventType::MOUSE)
@@ -42,14 +41,14 @@ void AssetTestingLayer::OnEvent(Event& event){
 void AssetTestingLayer::OnMouseMoveEvent(MouseEvent& event){
 }
 void AssetTestingLayer::OnUpdate(double DeltaTime){
-
+    Core::Log(Application::GetGlobalTimerTime(Core::GetStringHash("LAFA")));
 }
 void AssetTestingLayer::OnDestroy(){
     
 }
 void AssetTestingLayer::OnGUI(){
-    
 }
 void AssetTestingLayer::OnRender(double deltime){
-    
+    Render* render =Application::GetRender();
+    render->DrawQuad({0.0f,0.0f},{1.0f,0.0f,0.0f,1.0f},{0.1f,0.1f},0);
 }

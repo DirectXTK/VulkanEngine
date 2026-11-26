@@ -27,9 +27,14 @@ void ChechCommands(Application* app,std::string Command){
             Core::Log("This asset isn't loaded to asset manager.");
 
     }
+    else if(Command == "pause"){
+        Event event(EventType::PAUSE);
+        Application::DispatchEvent(event);
+    }
     else if(Command == "help"){
         Core::Log("prtassets -prints all loaded assets");
         Core::Log("exit -exits the program");
+        Core::Log("pause -pauses the program or use again to unpause");
     }else if(Command == "exit"){
         app->QueueShutDown();
     }else{
@@ -194,7 +199,8 @@ bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
 
      if(specs.AppDebugging)
         LogSystemAndAppInformation();
-     
+    LoadEngineResources();
+
      return true;
 
  }
@@ -319,6 +325,8 @@ void Application::Shutdown(){
 }
 void Application::QueueShutDown(){
     Application::GetApplication()->m_Running =false;
+    Event event(EventType::WINDOWSHUTDOWN);
+    Application::DispatchEvent(event);
 }
 
  void Application::LoadAssets(std::string Path, AssetType type)
@@ -370,7 +378,12 @@ void Application::UpdateRendererStatistics(){
             m_RendererStatisticsUpdate = updatePeriod;
         }
 }
- void Application::DispatchEvent(Event& event){
+void Application::LoadEngineResources(){
+    Application* app = Application::GetApplication();
+
+    app->m_AssetManager.LoadAllAssets("EngineResources/",AssetType::NONE);
+}
+void Application::DispatchEvent(Event& event){
     Application* app = Application::GetApplication();
 
     if(event.GetEventType() == EventType::WINDOWRESIZE){
@@ -378,6 +391,9 @@ void Application::UpdateRendererStatistics(){
         app->m_PickBufferSize = app->m_Renderer->GetViewPortExtent().width*app->m_Renderer->GetViewPortExtent().height*sizeof(Float2);
         app->m_PickBuffer = new Float2[app->m_PickBufferSize];
     }
+    if(event.GetEventType() == EventType::WINDOWSHUTDOWN){
+    }
+   
 
     app->m_GUIRenderer->OnEvent(event);
     app->m_FontSystem->OnEvent(event);
@@ -406,7 +422,38 @@ void Application::UpdateGlobalTimers(){
         }
     }
 }
- void Application::Run(){
+void Application::SetCursor(Core::Cursor cursor,Asset<Texture> customCursor){
+    Application* app = Application::GetApplication();
+    GLFWcursor* glfwCursor{};
+    switch(cursor){
+        case Core::Cursor::ARROW:{
+            glfwCursor = glfwCreateStandardCursor(GLFW_ARROW_CURSOR);
+            break;
+        }
+        case Core::Cursor::BEAM:{
+            glfwCursor = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
+            break;
+        }
+        case Core::Cursor::HAND:{
+            glfwCursor = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
+            break;
+        }
+        case Core::Cursor::CUSTOM:{
+            GLFWimage image{};
+            
+            glfwCursor= glfwCreateCursor(&image,0,0);
+            Core::Log("Not implemented");
+            break;
+        }
+
+        default:{
+            Core::Log("Not implemented");
+            return;
+        }
+    }
+    glfwSetCursor(app->m_Window->GetHandle(),glfwCursor);
+}
+void Application::Run(){
     std::atomic<bool> ThreadRunning(true);
     Application* app = GetApplication();
     GUIRenderer* gui = app->m_GUIRenderer;
@@ -421,6 +468,7 @@ void Application::UpdateGlobalTimers(){
 
     app->m_LastFrameTime = Time::GetTimeMs();
     while(!glfwWindowShouldClose(app->m_Window->GetHandle())&& app->m_Running){
+
         //TEMP
         app->UpdateRendererStatistics();
       
