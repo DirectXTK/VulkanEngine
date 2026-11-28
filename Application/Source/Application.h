@@ -25,6 +25,7 @@ struct ApplicationSpecs{
     float ApplicationVersion{0.0f};
     //Renderer stuff
     Float4 ClearColor{ 0.5f,0.5f,0.5f,1.0f };
+
 };
 
 class Application {
@@ -83,6 +84,7 @@ public:
     static Float2 GetMousePosChangeNorm();
     static Float2 GetMousePosNorm();
     static Float2 GetWorldMousePos();
+    static std::string GetThreadName(std::thread::id threadID);
     //Assets
     static uint64_t GetAssetCount(const AssetType& type); 
 
@@ -142,6 +144,8 @@ private:
     std::vector<std::thread> m_ThreadPool{};
     std::thread* m_RendererThread{};
     float m_RendererThreadFrameTime{};
+    //for debuggin.
+    std::unordered_map<std::thread::id,std::string> m_ThreadNames{};
 
     Render* m_Render{};
     float m_RendererStatisticsUpdate{};

@@ -1,4 +1,5 @@
 #include "AppCore.h"
+#include "Application.h"
 namespace Core {
     #ifdef DEBUG
         static std::unordered_map<GUUID,std::string> GlobalStringHashes{};
@@ -20,8 +21,28 @@ namespace Core {
         return  GUUID(hash);
      }
     #endif
+    std::unordered_map<std::thread::id,std::string> g_ScopedTimerToFileStrings{};
+    ScopedTimerToFile::ScopedTimerToFile(const std::string& str,uint16_t functionDepth): m_FunctionName(str),m_FunctionDepth(functionDepth){
+			m_Start = std::chrono::high_resolution_clock::now();
+    }
+    ScopedTimerToFile::~ScopedTimerToFile(){
+        std::string retStringToPrevFunc{};
+        std::ofstream output("ApplicationProfilling.txt",std::ios::app);
+        auto now = std::chrono::high_resolution_clock::now();
+		const std::chrono::duration<double,std::milli> elapsed = now-m_Start;
+        if(m_FunctionDepth ==0){
+            std::string threadName =Application::GetThreadName(std::this_thread::get_id()); 
+            if(threadName.empty())
+		        output <<"T"<<std::this_thread::get_id()<<" "<<m_FunctionName << " took: "<< elapsed.count()<<"ms \n";
+            else
+		        output <<threadName<<" "<<m_FunctionName << " took: "<< elapsed.count()<<"ms \n";
+                return;
+        }
+		    output <<m_FunctionName <<" took: "<< elapsed.count()<<" ms"<<" <-";
 
+    }
 
+    
         ScopedTimer::ScopedTimer(){
 			auto now = std::chrono::system_clock::now();
 			m_Start = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();

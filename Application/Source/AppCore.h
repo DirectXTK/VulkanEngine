@@ -54,7 +54,8 @@
 
 #include "LinuxSpecificCode.h"
 
-
+//the current depth of function call stack the first one should be 0
+#define CORE_PROFILE_FILE(x) Core::ScopedTimerToFile PreProcessorScopedTimerCoreProfileFILE(__func__,x);
 #ifdef DEBUG
     #define WORKINGDIR ../../../../../
 #endif
@@ -147,6 +148,16 @@ namespace Core {
 
         private:
         uint64_t m_Start{};
+    };
+    class ScopedTimerToFile{
+        public:
+        ScopedTimerToFile(const std::string& str = "",uint16_t functionDepth=0);
+        ~ScopedTimerToFile();
+
+        private:
+            std::chrono::_V2::system_clock::time_point m_Start{};
+            std::string m_FunctionName{};
+            uint16_t m_FunctionDepth{};
     };
     class Timer{
         public:

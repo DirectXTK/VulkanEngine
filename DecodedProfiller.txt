@@ -1,0 +1,46 @@
+RendererThread RendererLoop took: 100.135ms 
+RendererThread RendererLoop took: 101.588ms 
+RendererThread RendererLoop took: 100.797ms 
+RendererThread RendererLoop took: 100.886ms 
+RendererThread RendererLoop took: 101.102ms 
+RendererThread RendererLoop took: 101.047ms 
+RendererThread RendererLoop took: 100.775ms 
+RendererThread RendererLoop took: 100.76ms 
+RendererThread RendererLoop took: 100.763ms 
+RendererThread RendererLoop took: 100.926ms 
+RendererThread RendererLoop took: 100.819ms 
+RendererThread RendererLoop took: 100.062ms 
+MainThread OnKeyBoardEvent took: 224.219ms
+  TestFunction took: 224.202 ms
+    EvenDeeperTestFunction took: 124.138 ms
+      DeepestTestFunction took: 69.0647 msRendererThread RendererLoop took: 100.064ms 
+RendererThread RendererLoop took: 100.894ms 
+RendererThread RendererLoop took: 100.074ms 
+MainThread OnKeyBoardEvent took: 224.224ms
+  TestFunction took: 224.217 ms
+    EvenDeeperTestFunction took: 124.151 ms
+      DeepestTestFunction took: 69.0669 msRendererThread RendererLoop took: 100.068ms 
+RendererThread RendererLoop took: 100.869ms 
+RendererThread RendererLoop took: 100.856ms 
+RendererThread RendererLoop took: 100.792ms 
+RendererThread RendererLoop took: 100.751ms 
+RendererThread RendererLoop took: 100.744ms 
+RendererThread RendererLoop took: 100.828ms 
+RendererThread RendererLoop took: 100.751ms 
+RendererThread RendererLoop took: 100.744ms 
+RendererThread RendererLoop took: 100.723ms 
+RendererThread RendererLoop took: 100.829ms 
+RendererThread RendererLoop took: 100.881ms 
+RendererThread RendererLoop took: 100.903ms 
+RendererThread RendererLoop took: 100.975ms 
+RendererThread RendererLoop took: 100.98ms 
+RendererThread RendererLoop took: 100.982ms 
+RendererThread RendererLoop took: 100.881ms 
+RendererThread RendererLoop took: 100.877ms 
+RendererThread RendererLoop took: 100.877ms 
+RendererThread RendererLoop took: 100.761ms 
+RendererThread RendererLoop took: 100.743ms 
+RendererThread RendererLoop took: 100.918ms 
+RendererThread RendererLoop took: 101.017ms 
+RendererThread RendererLoop took: 100.996ms 
+RendererThread RendererLoop took: 101.023ms 

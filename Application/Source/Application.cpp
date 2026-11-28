@@ -129,6 +129,11 @@ void Application::LogSystemAndAppInformation(){
 }
 bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
 
+    //Profilling
+    if(std::filesystem::exists("ApplicationProfilling.txt")){
+        std::filesystem::remove("ApplicationProfilling.txt");
+    }
+
     m_Specs = specs;
 
 
@@ -200,7 +205,7 @@ bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
      if(specs.AppDebugging)
         LogSystemAndAppInformation();
     LoadEngineResources();
-
+    
      return true;
 
  }
@@ -365,6 +370,13 @@ void Application::EndGlobalTimer(GUUID id){
         app->m_GlobalTimers.erase(index);
     }
 }
+std::string Application::GetThreadName(std::thread::id threadID){
+    Application* app = GetApplication();
+    auto index = app->m_ThreadNames.find(threadID);
+    if(index == app->m_ThreadNames.end())
+        return "";
+    return index->second;
+}
 void Application::UpdateRendererStatistics(){
         RendererStatistics& statistics = Application::GetApplication()->m_RendererStatistics;    
         const float updatePeriod{SEC(0.15f)};
@@ -439,9 +451,8 @@ void Application::SetCursor(Core::Cursor cursor,Asset<Texture> customCursor){
             break;
         }
         case Core::Cursor::CUSTOM:{
-            GLFWimage image{};
-            
-            glfwCursor= glfwCreateCursor(&image,0,0);
+            //GLFWimage image{};
+            //glfwCursor= glfwCreateCursor(&image,0,0);
             Core::Log("Not implemented");
             break;
         }
@@ -461,6 +472,11 @@ void Application::Run(){
 
     std::thread InputThread(RunCommandLineInputTemp,app,std::ref(ThreadRunning));
     app->m_RendererThread = new std::thread(RendererLoop,app->m_Renderer,app->m_GUIRenderer,app->m_Render);
+
+    //Init thread names
+    app->m_ThreadNames[app->m_RendererThread->get_id()] = "RendererThread";
+    app->m_ThreadNames[InputThread.get_id()] = "InputThread";
+    app->m_ThreadNames[std::this_thread::get_id()] = "MainThread";
 
     //temp
     float updatePerSec{100};
