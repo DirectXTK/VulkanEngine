@@ -7,7 +7,7 @@ enum class KeyCodes{SINGLEQUOTES=39,COMMA=44,DOT=46,FOWARDFLASH=47,NUM0=48,NUM1,
 enum class MouseCodes {LEFT, RIGHT,SCROLL};
 //Expended means this thas expended by other function.
 enum class EventState  {RELEASED,PRESSED,HOLD};
-enum class EventType{NONE,EXPENDED,KEYBOARD,MOUSE,WINDOWSHUTDOWN,WINDOWRESIZE,TEXTEVENT,INPUTTEXTEVENT,APPSHUTDOWN,PAUSE};
+enum class EventType{NONE,EXPENDED,KEYBOARD,MOUSE,WINDOWSHUTDOWN,WINDOWRESIZE,TEXTEVENT,INPUTTEXTEVENT,APPSHUTDOWN,MOUSEMOVE,PAUSE};
 class Layer;
 namespace Core {
 	KeyCodes ConvertFromGlfwInt(int KeyCode, int Mod);
@@ -19,6 +19,12 @@ class Event{
 		void Expend(){m_EventType = EventType::EXPENDED;}
 	private:
 		EventType m_EventType{EventType::NONE};
+};
+class MouseMoveEvent: public Event{
+	public:
+		MouseMoveEvent():Event(EventType::MOUSEMOVE){}
+		Float2 Pos{};
+
 };
 class PauseEvent: public Event{
 public:

@@ -89,7 +89,7 @@ void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& si
     drawData->textureIndex = textureIndex;
     //TODO complete the draw list
 
-    cmd.data = drawData;
+            cmd.data = drawData;
     cmd.type = CmdTypes::DRAWINSTANCED;
     m_CommandBuffer[m_CurrentFrame].AddCmd(cmd);
 }

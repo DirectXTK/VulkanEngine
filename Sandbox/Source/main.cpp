@@ -8,7 +8,7 @@
 #include "../Examples/Testing/DLLLoadingLayer.h"
 #include "../Examples/Testing/AssetTestingLayer.h"
 int main() {
-	
+
 	ApplicationSpecs specs{};
 	specs.WindowTitle = "Example";
 	specs.WindowHeight = 800;
@@ -25,5 +25,5 @@ int main() {
 	
 
 
-    return 0;
+    return 1;
 }

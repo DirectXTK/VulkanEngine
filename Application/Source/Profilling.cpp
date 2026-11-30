@@ -28,21 +28,34 @@ void ProfillerGUI::ConvertToMoreReadale(const std::string& outputLoc){
         startLineIndex = endLineIndex;
         uint64_t subLineOffset{line.size()};
         uint32_t depth{};
+        uint32_t additDepthSize{0};
         for(int32_t j=line.size();j >= 0;j--){
+            std::string subLine{};
+            for(uint32_t d =0 ;d < depth;d++)
+                subLine+= "    ";
             uint64_t arrowPos{line.find_last_of("<-",subLineOffset)};
-            for(uint32_t i=0 ;i < depth;i++)
-                output<< "  ";
             if(arrowPos == line.npos){
                 //work here because if single function is used then it add another new line.
-                output <<line.substr(0,subLineOffset)<<"\n";
-                
+                subLine+= line.substr(0,subLineOffset-1-additDepthSize)+"\n";
+                output <<subLine;
                 break;
             }
+            
             arrowPos++;
-            std::string subLine{line.substr(arrowPos,line.find_last_of(" ",subLineOffset)-arrowPos)};
+        
+            subLine += line.substr(arrowPos,(line.find_last_of(" ",subLineOffset)-arrowPos)-additDepthSize);
             subLineOffset=arrowPos-3;
             output << subLine<<"\n";
-            depth++;
+
+            uint32_t depthLocation =line.find_last_of("depth",subLineOffset)+2; 
+            std::string temp{line.substr(depthLocation,arrowPos-depthLocation-1)};
+            depth = std::stoi(temp);
+
+            if(depth != 0){
+                //because " depth"
+                additDepthSize = 6;
+
+            }
         }
 
     }

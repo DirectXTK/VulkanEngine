@@ -9,7 +9,6 @@ void RendererLoop(Renderer* renderer,GUIRenderer* gui,Render* render){
     double timePassed{};
     double updateInterval{100.f};
     while(!renderer->IsShuttingDown()){
-        CORE_PROFILE_FILE(0);
         using namespace std::chrono_literals;
         std::this_thread::sleep_for(100ms);
         if(render->GetReadyFrameCount() >0){

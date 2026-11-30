@@ -35,10 +35,10 @@ namespace Core {
             if(threadName.empty())
 		        output <<"T"<<std::this_thread::get_id()<<" "<<m_FunctionName << " took: "<< elapsed.count()<<"ms \n";
             else
-		        output <<threadName<<" "<<m_FunctionName << " took: "<< elapsed.count()<<"ms \n";
+		        output <<threadName<<" "<<m_FunctionName << " took: "<< elapsed.count()<<" ms "<<"\n";
                 return;
         }
-		    output <<m_FunctionName <<" took: "<< elapsed.count()<<" ms"<<" <-";
+		    output <<m_FunctionName <<" took: "<< elapsed.count()<<" ms"<<" depth "<<m_FunctionDepth<<"<-";
 
     }
 
