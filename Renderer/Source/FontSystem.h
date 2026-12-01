@@ -22,6 +22,7 @@ struct Font {
 	Float2* MaxCord{};
 	float NewLineSize{};
 	uint32_t GlyphCount{};
+	Float4 Color{};
 	~Font(){
 		delete[] Coords;
 		delete[] MinCord;
@@ -33,7 +34,16 @@ struct Font {
 class FontSystem
 {
 public:
+	//tries to load default font.
 	FontSystem();
+
+	//Only loads the file but doesn't create or load the font
+	void LoadTrueTypeFont(const std::string& path);
+	//Loads and sets the current font of renderer
+	Asset<Font> LoadFont();
+	//Loads the font but doesn't set it in the renderer.
+	Asset<Font> LoadFontNotSet();
+
 	void Run(void* app,void* Renderer);
 
 	void SetCharcterSize(uint32_t CharSize);
@@ -47,9 +57,13 @@ public:
 	void PushStyle(const GUI::Style& style,void* StyleData=nullptr);
 	void PopStyle();
 
+	Asset<Font> GetCurrentFont(){return m_CurrentFont;}
 
-	void SetFont(GUUID fontAsset);
-	void SetFont(const std::string& fontPath);
+	void SetFont(GUUID fontAssetID);
+	void SetFont(Asset<Font> fontAsset);
+
+	void SetFontSize(uint32_t fontSize);
+	void SetFontColor(const Float4& color);
 	//Renders simple text.
 	// MaxCharacters 0 means unlimited.
 	//Returns true then max characters has been reached.
@@ -62,7 +76,6 @@ public:
 	uint32_t GetFontSize() { return m_CharacterSize;}
 
 	void KeyBoardCallback(KeyBoardEvent* event);
-	Asset<Font> LoadFont(const std::string& filePath);
 
 	void OnEvent(Event& event);
 
@@ -79,6 +92,7 @@ private:
 	void DrawPointer(Float2 Position,float CharacterSize,float SizeY);
 	void DrawBorder(Float2& Position, Float2& Size, GUUID ID);
 
+	bool LoadLibrary(const std::string& path);
 	void OnTextEvent(TextEvent& event);
 	void OnMouseEvent(MouseEvent& event);
 	void OnKeyBoardEvent(KeyBoardEvent& event);
@@ -145,14 +159,17 @@ private:
 	
 	
 	bool m_IsArrowActive{false};
-	uint64_t m_ArrowPosition{}; 
+	uint64_t m_ArrowPosition{}; 	
 	GUUID m_CurrentlySelectedInputData{0};
 
 	struct TextData {
 		const char* Message{};
 	};
 	//Stored data
-	Asset<Font> m_CurrentFont;
+	Asset<Font> m_CurrentFont{};
+	std::string m_TrueTypeFontName{};
+	uint32_t m_FontSize{};
+	Float4 m_FontColor{0.0f,0.0f,0.0f,1.0f};
 	std::unordered_map<GUUID, TextData> m_StoredData{};
 	//float m_FixedPadding{ 0.1018f  };
 	//Cache

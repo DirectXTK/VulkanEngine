@@ -14,7 +14,7 @@ class Render{
     void DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,GUUID textureID ,int32_t textureIndex);
     void DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,Animator animation);
     
-    void DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex); 
+    void DrawText(const char* Message,const Float4& color ,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex); 
 
     void SetShader(Asset<Shader> asset);
     void RemoveShader(const ShaderType& shaderType);

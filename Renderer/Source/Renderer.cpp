@@ -1335,7 +1335,7 @@ void Renderer::SubmitDrawParticleCommands(){
     float Renderer::GetFONTDPI(){
         return 72;
     }
-    void Renderer::RenderText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex)
+    void Renderer::RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex)
     {
         //TEMP 
         CharSizePixels = m_CurrentFont.GetData()->FontSize;
@@ -1351,7 +1351,6 @@ void Renderer::SubmitDrawParticleCommands(){
         Texture* FontAtlasTexture{};
         uint64_t stringLen{bufferSize};
 
-        Float4 Color{ 1.0f,1.0f,1.0f,1.0f };
         float CharSizeNorm{};
 
         float SpaceBetweenLines{ };
@@ -1520,10 +1519,10 @@ void Renderer::SubmitDrawParticleCommands(){
 
           
 
-            m_VerticesQuad[m_VertexPointerQuad].Color = Color;
-            m_VerticesQuad[m_VertexPointerQuad + 1].Color = Color;
-            m_VerticesQuad[m_VertexPointerQuad + 2].Color = Color;
-            m_VerticesQuad[m_VertexPointerQuad + 3].Color = Color;
+            m_VerticesQuad[m_VertexPointerQuad].Color = color;
+            m_VerticesQuad[m_VertexPointerQuad + 1].Color = color;
+            m_VerticesQuad[m_VertexPointerQuad + 2].Color = color;
+            m_VerticesQuad[m_VertexPointerQuad + 3].Color = color;
 
 
 

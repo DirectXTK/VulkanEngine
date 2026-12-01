@@ -19,6 +19,7 @@ struct DrawTextData{
     float charSizeNorm{};
     GUUID id{0};
     int64_t pointerIndex{};
+    Asset<Font> m_FontUsed{};
     Float4 color{};
     ~DrawTextData(){
         delete msg;
@@ -96,19 +97,21 @@ void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& si
 void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,Animator animation){
     DrawInstance(pos,color,size,id,animation.GetCurrentTexture().GetID(),animation.GetTextureIndex());
 }
-void Render::DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex){
+void Render::DrawText(const char* Message,const Float4& color ,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex){
     char* msg = new char[bufferSize*sizeof(char)+1];
     
     msg[bufferSize] =0;
     strcpy(msg,Message);
     DrawTextData* data= new DrawTextData();
     data->msg = msg;
+    data->color = color;
     data->msgLen = bufferSize;
     data->pos = Position;
     data->boundingBox[0]= BoundingBox[0];
     data->boundingBox[1]= BoundingBox[1];
     data->boundingBox[2]= BoundingBox[2];
     data->boundingBox[3]= BoundingBox[3];
+    data->m_FontUsed = Application::GetApplication()->m_FontSystem->GetCurrentFont();
     data->fixedPadding = FixedPadding;
     data->charSizeNorm = CharSizePixels;
     data->id = id;
@@ -160,7 +163,8 @@ Render:
         }
         case CmdTypes::DRAWTEXT:{
             DrawTextData* data=(DrawTextData*)cmd.data;
-            m_Renderer->RenderText(data->msg,data->msgLen,data->pos,data->boundingBox,data->fixedPadding,0,data->id,data->pointerIndex);
+            m_Renderer->SetCurrentFont(data->m_FontUsed);
+            m_Renderer->RenderText(data->msg,data->msgLen,data->color,data->pos,data->boundingBox,data->fixedPadding,0,data->id,data->pointerIndex);
             delete data;
             break;
         }

@@ -5,6 +5,7 @@
 #include "../Examples/Testing/AnimationTestingLayer.h"
 #include "../Examples/Testing/ExampleMenu.h"
 #include "../Examples/Testing/MultiThreadingLayer.h"
+#include "../Examples/Testing/FontTestingLayer.h"
 int main() {
 	
 	ApplicationSpecs specs{};
@@ -17,7 +18,7 @@ int main() {
 	specs.ApplicationVersion = 0.001f;
 	specs.AppDebugging = false;
 	Application::InitApplication(specs);
-	Application::AddLayer<ExampleMenu>();
+	Application::AddLayer<FontTestingLayer>();
 	
 	Application::Run();
 	
