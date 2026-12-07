@@ -243,7 +243,6 @@ void Application::DrawRendererStatistics(){
         RendererStatistics& statistics = Application::GetApplication()->m_RendererStatistics;    
   
       //  Asset<Font> font = Application::GetAsset<Font>("EngineResources/Fonts/JetBrainsMono-Bold.ttf");
-              gui->SetFont("EngineResources/Fonts/JetBrainsMono-Bold.ttf",0);
             gui->Panel("GuiStatistics",{-0.7f,0.7f},{1.0f,1.0f,0.5f,1.0f},{0.3f,0.3f});
 
             GUI::BorderStyle style{sizeof(GUI::BorderStyle)};

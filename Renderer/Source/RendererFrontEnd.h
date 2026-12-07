@@ -14,13 +14,14 @@ class Render{
     void DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,GUUID textureID ,int32_t textureIndex);
     void DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,Animator animation);
     
-    void DrawText(const char* Message,const Float4& color ,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex); 
+    void DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex); 
 
     void SetShader(Asset<Shader> asset);
     void RemoveShader(const ShaderType& shaderType);
 
     //if asset is not provided then font stays it only changes size
-    void SetFont(Asset<Font> asset,uint32_t charSize);
+    void SetFont(Asset<Font> asset,uint32_t fontSize=0,const Float4& fontColor={-1.0f,-1.0f,-1.0f,-1.0f});
+    void SetFontSize(uint32_t fontSize);
 
     void FinishQueue();
 
@@ -38,6 +39,7 @@ class Render{
 
     //make this protected
     void UpdateContent();
+
 
     ~Render();
 
@@ -133,6 +135,14 @@ class Render{
     glm::mat4 m_ViewProj[MAX_FRAME_DRAWS];
     Float2 m_CameraSize[MAX_FRAME_DRAWS];
     Float2 m_CameraPos[MAX_FRAME_DRAWS];
+
+
+    Float4 m_FontRenderedColorCurrently{0.0f,0.0f,0.0f,1.0f};
+
+    //Last pushed font,fontsize and font color
+    Float4 m_FontColor{};
+    uint32_t m_FontSize{};
+    Asset<Font> m_Font{};
 
     
 

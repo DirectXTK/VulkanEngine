@@ -19,16 +19,14 @@ struct DrawTextData{
     float charSizeNorm{};
     GUUID id{0};
     int64_t pointerIndex{};
-    Asset<Font> m_FontUsed{};
-    Float4 color{};
     ~DrawTextData(){
         delete msg;
     }
 };
 struct CmdChangeFontData{
     Asset<Font> fontAsset{};
-    uint32_t charSize{};
-    
+    Float4 color{};
+    uint32_t FontSize{};
 };
 struct DrawDataInstanced{
     Float2 size{};
@@ -97,21 +95,19 @@ void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& si
 void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,Animator animation){
     DrawInstance(pos,color,size,id,animation.GetCurrentTexture().GetID(),animation.GetTextureIndex());
 }
-void Render::DrawText(const char* Message,const Float4& color ,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex){
+void Render::DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex){
     char* msg = new char[bufferSize*sizeof(char)+1];
     
     msg[bufferSize] =0;
     strcpy(msg,Message);
     DrawTextData* data= new DrawTextData();
     data->msg = msg;
-    data->color = color;
     data->msgLen = bufferSize;
     data->pos = Position;
     data->boundingBox[0]= BoundingBox[0];
     data->boundingBox[1]= BoundingBox[1];
     data->boundingBox[2]= BoundingBox[2];
     data->boundingBox[3]= BoundingBox[3];
-    data->m_FontUsed = Application::GetApplication()->m_FontSystem->GetCurrentFont();
     data->fixedPadding = FixedPadding;
     data->charSizeNorm = CharSizePixels;
     data->id = id;
@@ -163,34 +159,23 @@ Render:
         }
         case CmdTypes::DRAWTEXT:{
             DrawTextData* data=(DrawTextData*)cmd.data;
-            m_Renderer->SetCurrentFont(data->m_FontUsed);
-            m_Renderer->RenderText(data->msg,data->msgLen,data->color,data->pos,data->boundingBox,data->fixedPadding,0,data->id,data->pointerIndex);
+            m_Renderer->RenderText(data->msg,data->msgLen,m_FontRenderedColorCurrently,data->pos,data->boundingBox,data->fixedPadding,0,data->id,data->pointerIndex);
             delete data;
             break;
         }
         case CmdTypes::CHANGEFONT:{
             CmdChangeFontData* data = (CmdChangeFontData*)cmd.data;
             if(data->fontAsset){
-                FontSystem* m_FontSystem{};
-                if(!Application::HasAsset(data->fontAsset.GetID())){
-                    Core::Log("Invalid asset Render::RunCommands");
+                FontSystem* fontSystem{Application::GetApplication()->m_FontSystem};
 
-                }else{
+                if(data->FontSize != m_Font.GetData()->FontSize){
+                   fontSystem->SetFontSize(data->FontSize);
+                   fontSystem->LoadTrueTypeFont(data->fontAsset.GetData()->FullFontPath);
+                   data->fontAsset = fontSystem->LoadFontNotSet();
+                }
+                
+                    m_FontRenderedColorCurrently = data->color;
 		            m_Renderer->SetCurrentFont(data->fontAsset);
-                    Application::GetApplication()->m_FontSystem->SetFont(data->fontAsset.GetID());
-                }
-            }else{
-                std::string& name = m_Renderer->GetCurrentFont().GetData()->FontName;
-                GUUID id = FONTID(name,data->charSize);
-                Asset<Font> newFont = Application::GetAsset<Font>(id);
-                if(newFont){
-                    Application::GetApplication()->m_FontSystem->SetFont(newFont.GetID());
-		            m_Renderer->SetCurrentFont(newFont);
-
-                }else{
-                    Core::Log("Need to recreate");
-                }
-
 
             }
         
@@ -248,11 +233,34 @@ void Render::EndFrame(){
 void Render::FinishRenderGUI(){
 
 }
-
-void Render::SetFont(Asset<Font> asset,uint32_t charSize){
+void Render::SetFontSize(uint32_t fontSize){
     CmdChangeFontData* fontData = new CmdChangeFontData();
-    fontData->fontAsset = asset;
-    fontData->charSize = charSize;
+    fontData->fontAsset = m_Font;
+    fontData->color = m_FontColor;
+    fontData->FontSize = fontSize;
+    CmdCommand cmd{};
+    cmd.type = CmdTypes::CHANGEFONT;
+    cmd.data = fontData;
+    m_CommandBuffer[m_CurrentFrame].AddCmd(cmd);
+}
+void Render::SetFont(Asset<Font> asset,uint32_t fontSize,const Float4& fontColor){
+    Float4 color{m_FontColor};
+    Asset<Font> fontAsset{m_Font};
+    uint32_t mFontSize{m_FontSize};
+    if(fontSize != 0)
+        mFontSize = fontSize;
+    if(fontColor.r != -1.0f)
+        color= fontColor;
+    if(asset)
+        fontAsset = asset;
+    m_Font = fontAsset;
+    m_FontColor = color;
+    m_FontSize = fontSize;
+
+    CmdChangeFontData* fontData = new CmdChangeFontData();
+    fontData->fontAsset = fontAsset;
+    fontData->color = color;
+    fontData->FontSize = mFontSize;
     CmdCommand cmd{};
     cmd.type = CmdTypes::CHANGEFONT;
     cmd.data = fontData;

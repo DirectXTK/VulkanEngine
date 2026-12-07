@@ -208,7 +208,6 @@ void GUITestingLayer::OnGUI()
 	border.BorderWidth = 0.01f;
 	border.DrawBorder = true;
 	border.BackGroundColor = {0.5f,0.5f,0.5f,1.0f};
-	gui->SetFont("EngineResources/Fonts/JetBrainsMono-Bold.ttf",14);
 		static Core::Operations ops{};
 	GUI::HighLightCoveredStyle data{}; 
 	data.colorChange = {0.4f,0.4f,0.3f,1.0f};

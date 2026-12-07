@@ -14,6 +14,7 @@ public:
 	void OnRender(double deltime)override;
 
 private:
+	Asset<Font> m_Fonts[4]{};
 	FontSystem* m_FontSystem{};
 };
 

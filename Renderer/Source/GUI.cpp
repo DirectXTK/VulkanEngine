@@ -32,7 +32,7 @@ void GUIRenderer::BeginGUI()
 }
 
 
-void GUIRenderer::Panel(const std::string& ID,Float2 Position, Float4 Color, Float2 Size, GUUID TextureHandle, bool Dragable)
+void GUIRenderer::Panel(const std::string& ID,Float2 Position, Float4 Color, Float2 Size, GUUID TextureHandle, bool Dragable,bool scrollable)
 {
 	InputSystem* inputSystem = &m_Application->m_InputSystem;
 	Render* renderer = m_Application->GetRender();
@@ -367,9 +367,10 @@ void GUIRenderer::Text(const std::string& strID, const std::string& Text, Float2
 
 		if (m_CurrenPanelParent) {
 			Size = {Size.x*m_CurrenPanelParent->Size.x,Size.y*m_CurrenPanelParent->Size.y};
-		Position = {m_CurrenPanelParent->Size.x*Position.x+m_CurrenPanelParent->Position.x,m_CurrenPanelParent->Size.y*Position.y+m_CurrenPanelParent->Position.y};
+			Position = {m_CurrenPanelParent->Size.x*Position.x+m_CurrenPanelParent->Position.x,m_CurrenPanelParent->Size.y*Position.y+m_CurrenPanelParent->Position.y};
 		}
 		ApplyCurrentStyles(Position,Size,Color);
+		
 		m_FontSystem->Text(Core::GetStringHash(strID), Text.c_str(), Position, { Size.x ,Size.y  });
 	}
 }
@@ -671,24 +672,7 @@ void GUIRenderer::ResetGUIData(){
 	m_InputTextData.clear();
 	m_PanelIDs.clear();
 }
-void GUIRenderer::SetFont(const std::string& strID,uint32_t fontSize){
-	//m_FontSystem->SetCharcterSize(14);
-	//Asset<Font> newFont = m_FontSystem->LoadFont(strID);
-	std::string name =Core::GetFileName(strID);
-	if(fontSize ==0){
-		fontSize = Application::GetRenderer()->GetCurrentFont().GetData()->FontSize;
-	}
 
-	auto newFont = Application::GetAsset<Font>(FONTID(name,fontSize));
-	Render* render = Application::GetRender();
-	render->SetFont(newFont,fontSize);
-}
-void GUIRenderer::SetFont(GUUID id,uint32_t fontSize){
-	//m_FontSystem->SetCharcterSize(14);
-	Asset<Font> newFont = Application::GetAsset<Font>(id);
-	Render* render = Application::GetRender();
-	render->SetFont(newFont,fontSize);
-}
 void GUIRenderer::EndPanel()
 {
 	if (m_CurrenPanelParent->pParent)

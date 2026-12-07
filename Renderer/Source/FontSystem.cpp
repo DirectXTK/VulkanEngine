@@ -12,9 +12,15 @@ FontSystem::FontSystem()
 	//Application smt getting default font path
 	const char* FontPath = "/users/jimy/Repos/VulkanEngine/Resources/Fonts/Sacrifice.ttf";
 	LoadLibrary(FontPath);
-	m_CurrentFont = LoadFont();
+	m_CurrentFont = LoadFontNotSet();
+	Application::GetRenderer()->SetCurrentFont(m_CurrentFont);
 }
 bool FontSystem::LoadLibrary(const std::string& path){
+	if(m_Face)
+	{
+		FT_Done_Face(m_Face);
+		m_Face = nullptr;
+	}
 	FT_Error error = FT_New_Face(m_Library,path.c_str(),0,&m_Face);
 	if (error == FT_Err_Unknown_File_Format) {
 		Core::Log(ErrorType::Error, "Unknown file format of font");
@@ -25,7 +31,8 @@ bool FontSystem::LoadLibrary(const std::string& path){
 		Core::Log(ErrorType::Error, "Failed to load font error=",(int)error,"path=",path);
 		return false;		
 	}
-
+	m_CurrentFontPath =path;
+	m_TrueTypeFontName = Core::GetFileName(path);
 
 	return true;
 }
@@ -33,10 +40,8 @@ void FontSystem::LoadTrueTypeFont(const std::string& path){
 	if(m_TrueTypeFontName == Core::GetFileName(path))
 		return;
 	LoadLibrary(path);
-	m_TrueTypeFontName = Core::GetFileName(path);
 }
 void FontSystem::SetFontSize(uint32_t fontSize){
-	m_FontSize = fontSize;
 	m_CharacterSize = fontSize;
 	//WORKING HERE!!!!
 }
@@ -50,12 +55,7 @@ Asset<Font> FontSystem::LoadFontNotSet(){
 	
 	return asset;
 }
-Asset<Font> FontSystem::LoadFont(){
-	Asset<Font> font = LoadFontNotSet();
-	m_CurrentFont = font;
-	m_Renderer->SetCurrentFont(font);
-	return font;
-}
+
 
 void FontSystem::Run(void* app,void* iRenderer)
 {
@@ -312,7 +312,7 @@ void FontSystem::InputText(const char* ID, char* Buffer,uint64_t BufferSize, Flo
 		m_CopyTriggered = false;
 	}
 	if(copyMsgDuration>0.0f){
-		render->DrawText("Copied",m_FontColor,ARRAYSIZE("Copied"),Position,BoundingBox,m_Padding,m_CharacterSize,0,-1);
+		render->DrawText("Copied",ARRAYSIZE("Copied"),Position,BoundingBox,m_Padding,m_CharacterSize,0,-1);
 		copyMsgDuration -=Application::GetDeltaTime();
 	}
 
@@ -341,11 +341,11 @@ void FontSystem::InputText(const char* ID, char* Buffer,uint64_t BufferSize, Flo
 				m_IsArrowActive = false;
 				
 			}
-			render->DrawText(Buffer,m_FontColor, BufferSize,{BoundingBox[0].x,BoundingBox[1].y}, BoundingBox, m_Padding, m_CharacterSize, SelectID, m_ArrowPosition-stringOffset);
+			render->DrawText(Buffer, BufferSize,{BoundingBox[0].x,BoundingBox[1].y}, BoundingBox, m_Padding, m_CharacterSize, SelectID, m_ArrowPosition-stringOffset);
 			return;
 		}
 	}
-	render->DrawText(Buffer,m_FontColor, BufferSize,{BoundingBox[0].x,BoundingBox[1].y}, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
+	render->DrawText(Buffer, BufferSize,{BoundingBox[0].x,BoundingBox[1].y}, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
 }
 void FontSystem::Text(const char* StrId,const char* Message, Float2 Position,Float2 MaxSize)
 {
@@ -389,7 +389,7 @@ void FontSystem::Text(const char* StrId,const char* Message, Float2 Position,Flo
 	DrawBorder(Position, Size, SelectID);
 
 
-	render->DrawText(Message,m_FontColor,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
+	render->DrawText(Message,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
 
 }
 Float2 FontSystem::CalculateRecSizeWithText(const char* str,uint32_t strSize,const Float2& initSize){
@@ -463,7 +463,7 @@ void FontSystem::Text(GUUID id, const char* Message, Float2 Position, Float2 Max
 
 	//DrawBorder(Position, Size, SelectID);
 
-	renderer->DrawText(Message,m_FontColor,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
+	renderer->DrawText(Message,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
 
 }
 void FontSystem::DrawBorder(Float2& Position,Float2& Size,GUUID ID)
@@ -761,6 +761,7 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 	font->TextureID = Core::GetStringHash("FontTexture:"+std::to_string(m_CharacterSize)+":"+fontName);
 	font->Advance = advance;
 	font->FontName = fontName;
+	font->FullFontPath = m_CurrentFontPath;
 	font->NewLineSize = 1.25f*m_CharacterSize;
 
 	m_TextureSize = { FontAtlasWidth,FontAtlasHeight };

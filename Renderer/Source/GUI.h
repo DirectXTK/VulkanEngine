@@ -16,7 +16,7 @@ public:
 	GUIRenderer(Application* app, bool SaveState);
 	void BeginGUI();
 
-	void Panel(const std::string& ID, Float2 Position, Float4 Color, Float2 Size, GUUID TextureHandle = 0, bool Dragable = false);
+	void Panel(const std::string& ID, Float2 Position, Float4 Color, Float2 Size, GUUID TextureHandle = 0, bool Dragable = false,bool scrollable = false);
 
 
 
@@ -49,10 +49,6 @@ public:
 
 	void PopStyle();
 
-	//fontsize = 0 means kep the last one if strId is empty then use the last font
-	void SetFont(const std::string& strID,uint32_t fontSize=0);
-	//fontsize = 0 means kep the last one if id is 0 then use the last font
-	void SetFont(GUUID id,uint32_t fontSize=0);
 
 	bool IsObjectHovered(GUUID objID);
 	bool IsObjectHovered(const std::string& strID);

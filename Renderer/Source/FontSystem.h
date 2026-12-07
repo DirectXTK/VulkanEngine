@@ -14,6 +14,7 @@ struct Font {
 	//the first uint32_t is the char code in unicode the second is the fonts index to texture.
 	std::unordered_map<uint32_t,uint32_t> CharMap{};
 	std::string FontName{"NONE"};
+	std::string FullFontPath{};
 	GUUID TextureID{};
 	uint32_t FontSize{};
 	Float2* Advance{};
@@ -39,8 +40,6 @@ public:
 
 	//Only loads the file but doesn't create or load the font
 	void LoadTrueTypeFont(const std::string& path);
-	//Loads and sets the current font of renderer
-	Asset<Font> LoadFont();
 	//Loads the font but doesn't set it in the renderer.
 	Asset<Font> LoadFontNotSet();
 
@@ -166,9 +165,9 @@ private:
 		const char* Message{};
 	};
 	//Stored data
+	std::string m_CurrentFontPath{};
 	Asset<Font> m_CurrentFont{};
 	std::string m_TrueTypeFontName{};
-	uint32_t m_FontSize{};
 	Float4 m_FontColor{0.0f,0.0f,0.0f,1.0f};
 	std::unordered_map<GUUID, TextData> m_StoredData{};
 	//float m_FixedPadding{ 0.1018f  };
