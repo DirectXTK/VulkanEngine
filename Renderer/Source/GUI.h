@@ -75,6 +75,8 @@ private:
 
 	//returns offset for current line is more characters are added
 	uint32_t UpdateLineStarts(std::vector<uint64_t>& lineStarts,const char* buffer,uint64_t bufferSize,uint64_t arrowPosition);
+	//returns false if rendering should be skipped altogether
+	void ApplyPanelPositionAndScale(Float2& position,Float2& size,Float2* boundingBoxOffset);
 
 	void DrawTooltips();
 	friend Application;
@@ -82,10 +84,15 @@ private:
 	Application* m_Application{};
 	struct PanelData {
 		Float2 Position{};
+		//Used for scrolling
+		Float2 LogicalPosition{};
 		Float2 Size{};
 		GUUID ID{};
+		bool Scrollable{false};
 		PanelData* pParent{};
 		Float2 Offset{};
+		Float2 ScrollableMinItemPos{std::numeric_limits<float>::max(),std::numeric_limits<float>::max()};
+		Float2 ScrollableMaxItemPos{std::numeric_limits<float>::lowest(),std::numeric_limits<float>::lowest()};
 	};
 	struct ButtonData {
 		bool IsPressed{ false };

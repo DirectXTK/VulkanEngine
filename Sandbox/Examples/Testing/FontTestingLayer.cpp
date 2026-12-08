@@ -74,15 +74,21 @@ void FontTestingLayer::OnGUI()
 	guiRenderer->PushStyle(GUI::Style::BORDER, &BorderStyle);
 	guiRenderer->Slider("Slider", &FontSize, { 0.0f,0.0f },{1.0f,1.0f,1.0f,1.0f}, { 0.1f,0.1f }, 1.0f,{0.0f,100.f},1);
 	guiRenderer->InputText("Mkat", Buffer, ARRAYSIZE(Buffer), { 0.0f, -0.5f },{0.5f,0.1f});
+	guiRenderer->PopStyle();
 	
-	guiRenderer->Panel("BookPanel",{0.0f,.0f},{1.0f,1.0f,1.0f,1.0f},{0.3f,0.5f},0,true,true);
+	guiRenderer->Panel("BookPanel",{0.0f,.0f},{0.1f,1.0f,1.0f,1.0f},{0.3f,0.5f},0,true,true);
 	float offset{};
 	for(uint32_t i=0 ;i <10 ;i++){
 		//WORKING HERE CURRENTLY OR SCROLLABLE PANELS.think of a clipping solution
-		guiRenderer->Text("TEXT1"+std::to_string(i), Buffer1,  { 0.0f, 0.0f+offset },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.2f});
-		guiRenderer->Text("TEXT2"+std::to_string(i), Buffer2, { 0.0f, 0.4f+offset },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.2f});
-		offset+=0.6f;
+	//	guiRenderer->Text("TEXT1"+std::to_string(i), Buffer1,  { 0.0f, 0.0f+offset },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.1f});
+		//guiRenderer->Text("TEXT2"+std::to_string(i), Buffer2, { 0.0f, 0.4f+offset },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.1f});
+		offset=0.8f*(i+1);
 	}
+		guiRenderer->Text("TEXT2", Buffer2, { 0.0f, 0.4f },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.2f});
+		guiRenderer->Text("TEXT23", Buffer1, { 0.0f, -0.8f },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.2f});
+		guiRenderer->Button("BLITZ","BLITZ",{0.0f,0.0f},{1.0f,0.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
+		guiRenderer->Button("BLITZ","BLITZ",{0.0f,-2.0f},{0.0f,1.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
+	guiRenderer->InputText("Mkat2", Buffer, ARRAYSIZE(Buffer), { 0.0f, -0.5f },{0.5f,0.1f});
 
 
 	guiRenderer->EndPanel();
@@ -98,7 +104,6 @@ void FontTestingLayer::OnGUI()
 
 	//guiRenderer->Text("Number",std::to_string(Application::m_AssetManager.GetAsset<Font>(Core::GetStringHash("Font46")).GetRefCount()),{-0.5f,0.4f},{0.0f,0.0f,0.0f,1.0f},{0.1f,0.1f});
 
-	guiRenderer->PopStyle();
 	Application::GetRender()->SetFont(m_Fonts[1],14,{0.0f,0.0f,0.0f,1.0f});
 
 

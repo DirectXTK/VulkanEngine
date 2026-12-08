@@ -1397,7 +1397,6 @@ void Renderer::SubmitDrawParticleCommands(){
             Float2 Size{};
             int32_t LetterIndex = Message[i];
     
-          
                //draw pointer
             if(PointerIndex ==i  ){
                 Float2 ndcPenPos = Core::ToNDC({penPosX,penPosY-(CharSizePixels*0.25f)});
@@ -1475,6 +1474,7 @@ void Renderer::SubmitDrawParticleCommands(){
             Float2 glyphPosPixelMax =Core::ToNDC(MaxCord);
 
             //stop Rendering if it hits bottom boundrie
+           
             if(glyphPosPixelMin.y < BoundingBox[0].y){
                 return;
             }
@@ -1502,6 +1502,10 @@ void Renderer::SubmitDrawParticleCommands(){
                          return;
                  }
             }
+             if(glyphPosPixelMin.y > BoundingBox[1].y){
+                penPosX += advance.x;
+                continue;
+             }
            
             
 
