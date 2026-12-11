@@ -67,7 +67,7 @@ void FontTestingLayer::OnGUI()
 	BorderStyle.BackGroundColor = { 0.0f,0.0f,0.7f,1.0f };
 	BorderStyle.BorderWidth = 0.007f;
 
-	
+	std::string a{"The old lighthouse stood quietly at the edge of the cliff, watching the waves roll in beneath a pale morning sky. A few seagulls circled overhead, their cries echoing across the empty beach. Down in the village, the baker was already pulling fresh loaves from the oven, and the smell of warm bread drifted through the narrow streets. Somewhere a bicycle bell rang, a door creaked open, and a child laughed. It was an ordinary day, yet the whole town seemed to glow with a gentle, unhurried happiness."};
 
 	guiRenderer->Text("FrameTime",std::to_string(Application::GetDeltaTime()),{-0.8f,-0.8f},{0.0f,0.0f,0.0f,1.0f},{0.1f,0.1f});
 
@@ -84,12 +84,17 @@ void FontTestingLayer::OnGUI()
 		//guiRenderer->Text("TEXT2"+std::to_string(i), Buffer2, { 0.0f, 0.4f+offset },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.1f});
 		offset=0.8f*(i+1);
 	}
-		guiRenderer->Text("TEXT2", Buffer2, { 0.0f, 0.4f },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.2f});
+		guiRenderer->Text("TEXT2", Buffer2, { 0.0f, -0.4f },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.2f});	
+
 		guiRenderer->Text("TEXT23", Buffer1, { 0.0f, -0.8f },{1.0f,1.0f,1.0f,1.0f},{0.9f,0.2f});
-		guiRenderer->Button("BLITZ","BLITZ",{0.0f,0.0f},{1.0f,0.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
-		guiRenderer->Button("BLITZ","BLITZ",{0.0f,-2.0f},{0.0f,1.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
+		guiRenderer->Text("BLITZ","BLITZ",{0.0f,-0.1f},{1.0f,0.0f,0.0f,1.0f},{0.1f,0.1f});
 	guiRenderer->InputText("Mkat2", Buffer, ARRAYSIZE(Buffer), { 0.0f, -0.5f },{0.5f,0.1f});
 
+		guiRenderer->Button("BLET","BLET",{0.0f,-2.0f},{0.0f,1.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
+		guiRenderer->Button("BLET123","BLE515T",{0.0f,-3.0f},{0.0f,1.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
+		guiRenderer->Button("BLE123T","BLE123T",{0.0f,-4.0f},{0.0f,1.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
+		guiRenderer->Text("BLITZ",a,{0.0f,-3.1f},{1.0f,0.0f,0.0f,1.0f},{0.9f,0.5f});
+		guiRenderer->Button("BLE123T","BLE123T",{0.0f,-5.0f},{0.0f,1.0f,0.0f,1.0f},{0.1f,0.1f},MouseCodes::LEFT,0,true);
 
 	guiRenderer->EndPanel();
 	

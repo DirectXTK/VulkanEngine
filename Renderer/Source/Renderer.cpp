@@ -1335,6 +1335,76 @@ void Renderer::SubmitDrawParticleCommands(){
     float Renderer::GetFONTDPI(){
         return 72;
     }
+    void Renderer::RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizeNorm,GUUID id,int64_t PointerIndex,float startRenderAfterThisPoint){
+        float CharSizePixels = m_CurrentFont.GetData()->FontSize;
+
+        Font* font = m_CurrentFont.GetData();
+        float penPosX = (Position.x * 0.5f + 0.5f) * GetViewPortExtent().width;
+        float penPosY = (0.5f - Position.y * 0.5f) * GetViewPortExtent().height+(CharSizePixels*1.25f);
+        if(!font)
+            return;
+        for(uint32_t i=0 ;i < bufferSize;i++){
+            
+        
+          int32_t LetterIndex = Message[i];
+          if(LetterIndex == '\n'){
+             penPosY += 1.25f*+m_CurrentFont.GetData()->FontSize;
+             penPosX = (Position.x * 0.5f + 0.5f) * GetViewPortExtent().width;
+             continue;
+          }
+          else if(LetterIndex == '\0')
+            return;
+
+            
+          Float2 MaxCord = font->MaxCord[LetterIndex];
+          Float2 MinCord = font->MinCord[LetterIndex];
+          Float2 advance = font->Advance[LetterIndex];
+            float baselineY = penPosY; // in pixels
+          baselineY -= MinCord.y;
+          baselineY -= MaxCord.y;
+          MinCord.y = baselineY+MinCord.y;
+          MaxCord.y = baselineY+MaxCord.y;
+          MinCord.x += penPosX;
+          MaxCord.x += penPosX;
+
+
+          Float2 glyphPosPixelMin = Core::ToNDC(MinCord);
+          Float2 glyphPosPixelMax =Core::ToNDC(MaxCord);
+          if(glyphPosPixelMax.x > BoundingBox[3].x){
+            MaxCord = font->MaxCord[LetterIndex];
+                MinCord = font->MinCord[LetterIndex];
+
+
+                penPosX = (Position.x * 0.5f + 0.5f) * GetViewPortExtent().width;
+                penPosY += 1.25f*+m_CurrentFont.GetData()->FontSize;
+
+                baselineY = penPosY;
+
+                baselineY -= MinCord.y;
+                baselineY -= MaxCord.y;
+                MinCord.y = baselineY+MinCord.y;
+                MaxCord.y = baselineY+MaxCord.y;
+
+                MinCord.x += penPosX;
+                MaxCord.x += penPosX;
+       
+
+        }
+          penPosX += advance.x;
+
+          Core::Log("penPosY",glyphPosPixelMin.y);
+          Core::Log("startRenderAfterThisPoint",startRenderAfterThisPoint);
+          if(glyphPosPixelMin.y <=startRenderAfterThisPoint){
+              Core::Log("Skipped",1+i);
+
+            RenderText(Message+i+i,bufferSize-1-i,color,{Position.x,glyphPosPixelMin.y},BoundingBox,FixedPadding,CharSizePixels,id,PointerIndex);
+            return;
+          }
+
+
+        }
+
+    }
     void Renderer::RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex)
     {
         //TEMP 
@@ -1473,7 +1543,7 @@ void Renderer::SubmitDrawParticleCommands(){
             Float2 glyphPosPixelMin = Core::ToNDC(MinCord);
             Float2 glyphPosPixelMax =Core::ToNDC(MaxCord);
 
-            //stop Rendering if it hits bottom boundrie
+            //stop Rendering if it hits bottom boundry
            
             if(glyphPosPixelMin.y < BoundingBox[0].y){
                 return;
@@ -1482,6 +1552,7 @@ void Renderer::SubmitDrawParticleCommands(){
             if(glyphPosPixelMax.x > BoundingBox[3].x){
                 MaxCord = font->MaxCord[LetterIndex];
                 MinCord = font->MinCord[LetterIndex];
+
 
                 penPosX = (Position.x * 0.5f + 0.5f) * GetViewPortExtent().width;
                 penPosY += 1.25f*+m_CurrentFont.GetData()->FontSize;
@@ -1506,7 +1577,7 @@ void Renderer::SubmitDrawParticleCommands(){
                 penPosX += advance.x;
                 continue;
              }
-           
+             
             
 
 

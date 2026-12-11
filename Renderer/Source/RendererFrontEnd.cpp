@@ -19,6 +19,7 @@ struct DrawTextData{
     float charSizeNorm{};
     GUUID id{0};
     int64_t pointerIndex{};
+    float StartrenderAfterThisTEXT{std::numeric_limits<float>::lowest()};
     ~DrawTextData(){
         delete msg;
     }
@@ -95,7 +96,7 @@ void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& si
 void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,Animator animation){
     DrawInstance(pos,color,size,id,animation.GetCurrentTexture().GetID(),animation.GetTextureIndex());
 }
-void Render::DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex){
+void Render::DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex,float* startRenderAfterThisTEXT){
     char* msg = new char[bufferSize*sizeof(char)+1];
     
     msg[bufferSize] =0;
@@ -111,6 +112,8 @@ void Render::DrawText(const char* Message,uint64_t bufferSize, Float2 Position, 
     data->fixedPadding = FixedPadding;
     data->charSizeNorm = CharSizePixels;
     data->id = id;
+    if(startRenderAfterThisTEXT)
+        data->StartrenderAfterThisTEXT = *startRenderAfterThisTEXT;
     data->pointerIndex = PointerIndex;
     
     CmdCommand cmd{};
@@ -159,7 +162,10 @@ Render:
         }
         case CmdTypes::DRAWTEXT:{
             DrawTextData* data=(DrawTextData*)cmd.data;
-            m_Renderer->RenderText(data->msg,data->msgLen,m_FontRenderedColorCurrently,data->pos,data->boundingBox,data->fixedPadding,0,data->id,data->pointerIndex);
+            if(data->StartrenderAfterThisTEXT != std::numeric_limits<float>::lowest())
+                m_Renderer->RenderText(data->msg,data->msgLen,m_FontRenderedColorCurrently,data->pos,data->boundingBox,data->fixedPadding,0,data->id,data->pointerIndex,data->StartrenderAfterThisTEXT);
+            else
+                m_Renderer->RenderText(data->msg,data->msgLen,m_FontRenderedColorCurrently,data->pos,data->boundingBox,data->fixedPadding,0,data->id,data->pointerIndex);
             delete data;
             break;
         }

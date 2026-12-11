@@ -39,14 +39,14 @@ void GUIRenderer::Panel(const std::string& ID,Float2 Position, Float4 Color, Flo
 	GUUID id(ID);
 	
 	if (m_PanelIDs.find(id) == m_PanelIDs.end()) {
-		m_PanelIDs[id] = { Position,Position,Size,id ,scrollable};
+		m_PanelIDs[id] = { Position,{0.0f,0.0f},Size,id ,scrollable};
 	}
 
 	if (!Dragable) {
 		if (m_PanelDepth >= 1) {
 			PanelData* PrevPanel = m_CurrenPanelParent;
 			Float2 currentPos{ (Position.x * PrevPanel->Size.x) + PrevPanel->Position.x , (Position.y * PrevPanel->Size.y) + PrevPanel->Position.y   };
-			m_PanelIDs[id] = {currentPos,currentPos, Size,Core::RandomUInt64(0, std::numeric_limits<uint64_t>::max()),scrollable };
+			m_PanelIDs[id] = {currentPos,{0.0f,0.0f}, Size,Core::RandomUInt64(0, std::numeric_limits<uint64_t>::max()),scrollable };
 			m_PanelIDs[id].pParent = PrevPanel;
 
 		}
@@ -56,7 +56,7 @@ void GUIRenderer::Panel(const std::string& ID,Float2 Position, Float4 Color, Flo
 		if (m_PanelDepth >= 1) {
 			PanelData* PrevPanel = m_CurrenPanelParent;
 			Float2 currentPos{ (m_PanelIDs[id].Position.x * PrevPanel->Size.x) + PrevPanel->Position.x , (m_PanelIDs[id].Position.y * PrevPanel->Size.y) + PrevPanel->Position.y   };
-			m_PanelIDs[id] = { currentPos,currentPos,m_PanelIDs[id].Size,Core::RandomUInt64(0, std::numeric_limits<uint64_t>::max()) ,scrollable};
+			m_PanelIDs[id] = { currentPos,{0.0f,0.0f},m_PanelIDs[id].Size,Core::RandomUInt64(0, std::numeric_limits<uint64_t>::max()) ,scrollable};
 			m_PanelIDs[id].pParent = PrevPanel;
 		}
 	
@@ -79,8 +79,8 @@ void GUIRenderer::Panel(const std::string& ID,Float2 Position, Float4 Color, Flo
 			
 			m_PanelIDs[m_DraggedPanel].Position.x += Pos.x-m_PanelIDs[id].Offset.x;
 			m_PanelIDs[m_DraggedPanel].Position.y += Pos.y-m_PanelIDs[id].Offset.y;
-			m_PanelIDs[m_DraggedPanel].LogicalPosition.x += Pos.x-m_PanelIDs[id].Offset.x;
-			m_PanelIDs[m_DraggedPanel].LogicalPosition.y += Pos.y-m_PanelIDs[id].Offset.y;
+		//	m_PanelIDs[m_DraggedPanel].LogicalPosition.x += Pos.x-m_PanelIDs[id].Offset.x;
+		//	m_PanelIDs[m_DraggedPanel].LogicalPosition.y += Pos.y-m_PanelIDs[id].Offset.y;
 			m_PanelIDs[id].Offset = Pos;
 
 		}
@@ -92,21 +92,20 @@ void GUIRenderer::Panel(const std::string& ID,Float2 Position, Float4 Color, Flo
 
 		renderer->DrawQuad(scrollBarPos,scrollBarColor,scrollBarSize,0);
 		scrollBarColor.g = {0.0f};
-		if(m_CurrenPanelParent->ScrollableMaxItemPos.y == std::numeric_limits<float>::lowest()){
+		if(m_CurrenPanelParent->ScrollableMinItemPos.y == std::numeric_limits<float>::max()){
 			scrollBarSize.y = {Size.y};
 			scrollBarPos.y = 0.0f;
 		}
 		else{
-			scrollBarSize.y ={Size.y*0.5f/std::fabs(m_CurrenPanelParent->ScrollableMinItemPos.y-m_CurrenPanelParent->ScrollableMaxItemPos.y)};
-			scrollBarPos.y +=((Size.y-scrollBarSize.y)-m_CurrenPanelParent->LogicalPosition.y);
-
+			scrollBarSize.y ={Size.y*0.5f/std::fabs(m_CurrenPanelParent->ScrollableMinItemPos.y)};
+			scrollBarPos.y = m_CurrenPanelParent->Position.y;
+			float barLogicalLenMin{std::fabs(m_CurrenPanelParent->ScrollableMinItemPos.y)};
+			scrollBarPos.y +=((Size.y)-scrollBarSize.y)*(1.0f-((m_CurrenPanelParent->LogicalPosition.y/barLogicalLenMin)*4.0f));
 		}
-		Core::Log("LOW",m_CurrenPanelParent->Position.y-Size.y+scrollBarSize.y);
-		Core::Log("HIGH",m_CurrenPanelParent->Position.y+Size.y-(scrollBarSize.y));
 		scrollBarPos.y = std::clamp(scrollBarPos.y,m_CurrenPanelParent->Position.y-Size.y+scrollBarSize.y,m_CurrenPanelParent->Position.y+Size.y-(scrollBarSize.y));
 
 		renderer->DrawQuad(scrollBarPos,scrollBarColor,scrollBarSize,0);
-		m_CurrenPanelParent->ScrollableMaxItemPos = {std::numeric_limits<float>::lowest(),std::numeric_limits<float>::lowest()};
+		//m_CurrenPanelParent->ScrollableMaxItemPos = {std::numeric_limits<float>::lowest(),std::numeric_limits<float>::lowest()};
 		m_CurrenPanelParent->ScrollableMinItemPos = {std::numeric_limits<float>::max(),std::numeric_limits<float>::max()};
 	}
 
@@ -251,6 +250,7 @@ bool GUIRenderer::Button(const std::string& ID,const std::string& Text,Float2 Po
 	Float2 LPosition{ Position };
 	ButtonData* CurrentButtonData{};
 	GUUID CurrentButtonID{};
+	bool Render{true};
 
 
 	if (m_Buttons.find(ID) == m_Buttons.end())
@@ -268,10 +268,11 @@ bool GUIRenderer::Button(const std::string& ID,const std::string& Text,Float2 Po
 
 		//LPosition.x = std::clamp(LPosition.x,m_CurrenPanelParent->Position.x-m_CurrenPanelParent->Size.x+Size.x,m_CurrenPanelParent->Position.x+m_CurrenPanelParent->Size.x-Size.x);
 		//LPosition.y = std::clamp(LPosition.y,m_CurrenPanelParent->Position.y-m_CurrenPanelParent->Size.y+Size.y,m_CurrenPanelParent->Position.y+m_CurrenPanelParent->Size.y-Size.y);
-			ApplyPanelPositionAndScale(LPosition,Size,nullptr);
+			 Render = ApplyPanelPositionAndScale(LPosition,Size);
 	}
+	if(!Render)
+		return false;
 	ApplyCurrentStyles(LPosition,Size,Color,CurrentButtonID);
-
 	if(CurrentButtonData->IsPressed == true){
 		//if(SavesState)
 		//	renderer->DrawQuad({LPosition.x,LPosition.y,0.0f},m_CurrentOutlineData->Color,OutlineSize,0);
@@ -281,7 +282,6 @@ bool GUIRenderer::Button(const std::string& ID,const std::string& Text,Float2 Po
 		//	Color.b -=0.1f;
 		//}
 	}
-
 
 
 	if(TextureHandle ==0)
@@ -394,48 +394,58 @@ bool GUIRenderer::CheckBox(const std::string& id,const Float2& position,const Fl
 	}
 	return currentCheckBoxData->IsClicked;
 }
-void GUIRenderer::ApplyPanelPositionAndScale(Float2& position,Float2& size,Float2 boundingBoxOffset[4]){
+bool GUIRenderer::ApplyPanelPositionAndScale(Float2& position,Float2& size,float* startRenderAfterThisPointTEXT){
 
 	Float2 sizeBeyongBorder{0.0f,0.0f};
 	Float2 oldPos{position};
 	Float2 oldSize{size};
 	size = {size.x*m_CurrenPanelParent->Size.x,size.y*m_CurrenPanelParent->Size.y};
-	position = {m_CurrenPanelParent->Size.x*position.x+m_CurrenPanelParent->LogicalPosition.x,m_CurrenPanelParent->Size.y*position.y+m_CurrenPanelParent->LogicalPosition.y};
+	position = {m_CurrenPanelParent->Size.x*position.x+m_CurrenPanelParent->Position.x,m_CurrenPanelParent->Size.y*position.y+m_CurrenPanelParent->Position.y};
 	if(!m_CurrenPanelParent->Scrollable)
-		return;
+		return true;
+	position.x +=m_CurrenPanelParent->LogicalPosition.x;
+	position.y +=m_CurrenPanelParent->LogicalPosition.y+m_CurrenPanelParent->Size.y;
 	//make when going up the upper text to disappear not the bottom one.
 
-	//find the biggest and smallest position.
-	if(oldPos.y+oldSize.y> m_CurrenPanelParent->ScrollableMaxItemPos.y)
-		m_CurrenPanelParent->ScrollableMaxItemPos.y = oldPos.y+oldSize.y;
-	if(oldPos.y-oldSize.y< m_CurrenPanelParent->ScrollableMinItemPos.y)
-		m_CurrenPanelParent->ScrollableMinItemPos.y = oldPos.y-oldSize.y;
+	//find the smallest
+	if(oldPos.y-(size.y*2.0f)< m_CurrenPanelParent->ScrollableMinItemPos.y)
+		m_CurrenPanelParent->ScrollableMinItemPos.y = oldPos.y+(m_CurrenPanelParent->Size.y*2.0f);
 
 
 	if(position.y-(size.y)<(m_CurrenPanelParent->Position.y-(m_CurrenPanelParent->Size.y))){
 		sizeBeyongBorder.y =std::fabs(position.y-size.y)-std::fabs(m_CurrenPanelParent->Position.y-(m_CurrenPanelParent->Size.y));
-
 		position.y +=(sizeBeyongBorder.y*0.5f);	
+	
+		
 	}else if(position.y+(size.y)>(m_CurrenPanelParent->Position.y+(m_CurrenPanelParent->Size.y))){
 		sizeBeyongBorder.y =position.y+(size.y)-(m_CurrenPanelParent->Position.y+(m_CurrenPanelParent->Size.y));
 		position.y -=(sizeBeyongBorder.y*0.5f);	
+		if(startRenderAfterThisPointTEXT){
+			*startRenderAfterThisPointTEXT = position.y+size.y;
+		}
 
 	}
-	
-	size.y -= sizeBeyongBorder.y*0.5f;
+	if(sizeBeyongBorder.y >=oldSize.y*2.0f)
+		return false;
 
+	//size.y -= sizeBeyongBorder.y*0.5f;
+	return true;
 }
 void GUIRenderer::Text(const std::string& strID, const std::string& Text, Float2 Position, Float4 Color, Float2 Size) {
 	Float2 boudingBoxOffset[4]{};
+	float startRenderAfterPoint{std::numeric_limits<float>::lowest()};
+	bool render{true};
 	if (Text.size() != 0) {
 		
 	
 
 		if (m_CurrenPanelParent) {
-			 ApplyPanelPositionAndScale(Position,Size,boudingBoxOffset);
+			render= ApplyPanelPositionAndScale(Position,Size,&startRenderAfterPoint);
 		}
+		if(render){
 			ApplyCurrentStyles(Position,Size,Color);
-			m_FontSystem->Text(Core::GetStringHash(strID), Text.c_str(), Position,Size,boudingBoxOffset);
+			m_FontSystem->Text(Core::GetStringHash(strID), Text.c_str(), Position,Size,nullptr,&startRenderAfterPoint);
+		}
 	}
 }
 void GUIRenderer::DrawBorder(const Float2& Position, const Float2& Size, const Float4& BorderColor,const Float4& BackGroundColor, float BorderWidth) {
@@ -563,7 +573,7 @@ void GUIRenderer::InputText(const char* ID,const char* Buffer,uint64_t BufferSiz
 
 		//lPosition.x = std::clamp(lPosition.x,m_CurrenPanelParent->Position.x-m_CurrenPanelParent->Size.x-rSize.x,m_CurrenPanelParent->Position.x+m_CurrenPanelParent->Size.x+rSize.x);
 		//lPosition.y = std::clamp(lPosition.y,m_CurrenPanelParent->Position.y-m_CurrenPanelParent->Size.y-rSize.y,m_CurrenPanelParent->Position.y+m_CurrenPanelParent->Size.y+rSize.y);
-		ApplyPanelPositionAndScale(lPosition,rSize,nullptr);
+		ApplyPanelPositionAndScale(lPosition,rSize);
 	}
 	ApplyCurrentStyles(lPosition,rSize,color,id);
 	if(scrollable){
@@ -740,6 +750,7 @@ void GUIRenderer::ResetGUIData(){
 
 void GUIRenderer::EndPanel()
 {
+	
 	if (m_CurrenPanelParent->pParent)
 		m_CurrenPanelParent = m_CurrenPanelParent->pParent;
 	else{
@@ -827,6 +838,12 @@ void GUIRenderer::OnMouseEvent(MouseEvent& event){
 			m_SelectedObjID = id;
 			m_CurrentlySelectedObject = m_SelectedObjID;
 			m_DraggedPanel = m_SelectedObjID;
+		}else{
+			
+			m_SelectedObjID = 0;
+			m_CurrentlySelectedObject=0;
+			m_DraggedPanel = 0;
+
 		}
 		if(m_PanelIDs.find(m_DraggedPanel) != m_PanelIDs.end()){
 			m_PanelIDs[id].Offset.x = m_Application->GetMousePosNorm().x;
@@ -861,6 +878,7 @@ void GUIRenderer::OnMouseEvent(MouseEvent& event){
 		if(index != m_PanelIDs.end()){
 			if(index->second.Scrollable)
 				index->second.LogicalPosition.y -=m_Scroll*0.05f;
+			index->second.LogicalPosition.y = std::clamp(index->second.LogicalPosition.y,0.0f,std::fabs(index->second.ScrollableMinItemPos.y)*0.5f);
 		}
 	}
 

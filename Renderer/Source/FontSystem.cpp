@@ -420,7 +420,7 @@ Float2 FontSystem::CalculateRecSizeWithText(const char* str,uint32_t strSize,con
 
 	return ret;
 }
-void FontSystem::Text(GUUID id, const char* Message, Float2 Position,Float2 MaxSize, Float2 boundingBoxOffset[4]){
+void FontSystem::Text(GUUID id, const char* Message, Float2 Position,Float2 MaxSize, Float2 boundingBoxOffset[4],float* startRenderAfterThisPointTEXT){
 	Render* renderer = Application::GetRender();
 	
 	GUUID SelectID =id;
@@ -465,7 +465,7 @@ void FontSystem::Text(GUUID id, const char* Message, Float2 Position,Float2 MaxS
 
 	//DrawBorder(Position, Size, SelectID);
 
-	renderer->DrawText(Message,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
+	renderer->DrawText(Message,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1,startRenderAfterThisPointTEXT);
 
 
 }

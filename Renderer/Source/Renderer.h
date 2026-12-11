@@ -82,7 +82,8 @@ public:
 
     void SetCurrentFont(Asset<Font> CurrentAsset);
     Asset<Font> GetCurrentFont(){return m_CurrentFont;}
-    //PointerIndex = -1 means don't draw it.
+    //PointerIndex = -1 means don't draw it.Lines to skip means how many lines from the begining to skip drawing.
+    void RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizeNorm,GUUID id,int64_t PointerIndex,float startRenderAfterThisPoint);
     void RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizeNorm,GUUID id,int64_t PointerIndex=-1);
     //GUI 
 
