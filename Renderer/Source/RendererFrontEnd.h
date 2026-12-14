@@ -14,7 +14,7 @@ class Render{
     void DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,GUUID textureID ,int32_t textureIndex);
     void DrawInstance(const Float2& pos,const Float4& color,const Float2& size,GUUID id,Animator animation);
     //lines to skip means how many lines to skip from the begining of the text.
-    void DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex,float* startRenderAfterThisTEXT=nullptr); 
+    void DrawText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex); 
 
     void SetShader(Asset<Shader> asset);
     void RemoveShader(const ShaderType& shaderType);
@@ -27,6 +27,8 @@ class Render{
 
     void FinishRenderGUI();
     void FinishRenderGeometry();
+
+    void SetScissor(uint32_t offset[2],uint32_t extent[2]);
 
     void EndFrame();
 
@@ -47,7 +49,7 @@ class Render{
 
     void RunCommands();
 
-    enum class CmdTypes{NONE,DRAW,DRAWTEXT,DRAWINSTANCED,CHANGESHADER,CHANGEFONT};
+    enum class CmdTypes{NONE,DRAW,DRAWTEXT,DRAWINSTANCED,CHANGESHADER,CHANGEFONT,SETSCISSOR};
     struct CmdCommand{
         CmdTypes type{};
         void* data{};
@@ -119,6 +121,7 @@ class Render{
         GUUID textureID{};
         int32_t textureIndex{-1};
     };
+       
     Renderer* m_Renderer{};
     void* m_GUI{};
 

@@ -28,7 +28,7 @@ public:
 	void Slider(const std::string& strID, float* number,const Float2& Position,const  Float4& color, const Float2& Size,const  float SlideAmount,const  Float2& MinMax,const  uint32_t DecimalPlaces=3);
 	void Slider(const std::string& strID, int* number,const  Float2& Position,const Float4& color ,const Float2& Size,const  float SlideAmount=0.01f);
 
-	void Quad(const Float2& position,const Float2& size,const Float4& color,GUUID textureID=0);
+	void Quad(const Float2& position,const Float2& size,const Float4& color,GUUID textureID=0,GUUID id=0);
 
 	//returns true if checkbox is currently checked
 	bool CheckBox(const std::string& id,const Float2& position,const Float2& size,const Float4& color,GUUID customCheckBoxTexture = 0,bool disableTurningOn= false,void(*OnClickCallback)(bool,void*) = nullptr,void* customCallbackData = nullptr);
@@ -76,7 +76,7 @@ private:
 	//returns offset for current line is more characters are added
 	uint32_t UpdateLineStarts(std::vector<uint64_t>& lineStarts,const char* buffer,uint64_t bufferSize,uint64_t arrowPosition);
 	//returns false if rendering should be skipped altogether
-	bool ApplyPanelPositionAndScale(Float2& position,Float2& size,float* startRenderAfterThisPointTEXT=nullptr);
+	bool ApplyPanelPositionAndScale(Float2& position,Float2& size);
 
 	void DrawTooltips();
 	friend Application;

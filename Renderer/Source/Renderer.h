@@ -40,6 +40,7 @@ struct DrawCommand {
     uint32_t VertexBufferIndex{};
     uint64_t VertexBufferOffset{};
     uint32_t DescriptorSetTextureIndex{};
+    VkRect2D Scissor{};
     //only used for instanced rendering.
     uint32_t InstanceCount{};
 };
@@ -83,7 +84,6 @@ public:
     void SetCurrentFont(Asset<Font> CurrentAsset);
     Asset<Font> GetCurrentFont(){return m_CurrentFont;}
     //PointerIndex = -1 means don't draw it.Lines to skip means how many lines from the begining to skip drawing.
-    void RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizeNorm,GUUID id,int64_t PointerIndex,float startRenderAfterThisPoint);
     void RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizeNorm,GUUID id,int64_t PointerIndex=-1);
     //GUI 
 
@@ -128,7 +128,10 @@ public:
     bool IsShuttingDown(){return m_IsShuttingDown;}
     uint32_t FrameInFlight(){return m_FrameInFlight;}
 
+
     void OnEvent(Event& event);
+
+    void SetScissor(uint32_t offset[2],uint32_t extent[2]);
 
     ~Renderer();
 private:
@@ -189,6 +192,9 @@ private:
     GLFWwindow* m_Window{};
     //Swap chain stuff
     SwapChainDetails m_SwapChainDetails{};
+    VkRect2D m_MainScissor{};
+    //Used currently only by GUI.
+    VkRect2D m_CurrentScissor{};
     bool m_ResizeWindow{};
     Float2 m_NewWindowSize{};
 
@@ -228,6 +234,7 @@ private:
     //Indices are normal 1 2 3 4... etc.
     Buffer* m_IndexBufferVertices{};
     uint32_t* m_Indices{};
+
     
 
 

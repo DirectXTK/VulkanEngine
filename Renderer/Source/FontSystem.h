@@ -70,7 +70,7 @@ public:
 	
 
 	void Text(const char* StrID,const char* Message, Float2 Position, Float2 MaxSize = {0.f,0.f});
-	void Text(GUUID id, const char* Message, Float2 Position,Float2 MaxSize, Float2 boundingBoxOffset[4]=nullptr,float* startRenderAfterThisPointTEXT=nullptr);
+	void Text(GUUID id, const char* Message, Float2 Position,Float2 MaxSize, Float2 boundingBoxOffset[4]=nullptr);
 
 	uint32_t GetFontSize() { return m_CharacterSize;}
 

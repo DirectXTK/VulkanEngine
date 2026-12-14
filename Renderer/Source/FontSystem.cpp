@@ -420,7 +420,7 @@ Float2 FontSystem::CalculateRecSizeWithText(const char* str,uint32_t strSize,con
 
 	return ret;
 }
-void FontSystem::Text(GUUID id, const char* Message, Float2 Position,Float2 MaxSize, Float2 boundingBoxOffset[4],float* startRenderAfterThisPointTEXT){
+void FontSystem::Text(GUUID id, const char* Message, Float2 Position,Float2 MaxSize, Float2 boundingBoxOffset[4]){
 	Render* renderer = Application::GetRender();
 	
 	GUUID SelectID =id;
@@ -455,17 +455,16 @@ void FontSystem::Text(GUUID id, const char* Message, Float2 Position,Float2 MaxS
 	BoundingBox[0] = { Position.x-Size.x ,Position.y-Size.y };
 	BoundingBox[1] = { Position.x -Size.x,Position.y + Size.y };
 	BoundingBox[2] = { Position.x + Size.x,Position.y + Size.y };
-	BoundingBox[3] = { Position.x + Size.x,Position.y-Size.y };
+	BoundingBox[3] = { Position.x + Size.x,Position.y-Size.y};
 	if(boundingBoxOffset){
 		BoundingBox[0]= {BoundingBox[0].x+boundingBoxOffset[0].x,BoundingBox[0].y+boundingBoxOffset[0].y};
 		BoundingBox[1]= {BoundingBox[1].x+boundingBoxOffset[1].x,BoundingBox[1].y+boundingBoxOffset[1].y};
 		BoundingBox[2]= {BoundingBox[2].x+boundingBoxOffset[2].x,BoundingBox[2].y+boundingBoxOffset[2].y};
 		BoundingBox[3]= {BoundingBox[3].x+boundingBoxOffset[3].x,BoundingBox[3].y+boundingBoxOffset[3].y};
 	}
-
 	//DrawBorder(Position, Size, SelectID);
 
-	renderer->DrawText(Message,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1,startRenderAfterThisPointTEXT);
+	renderer->DrawText(Message,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
 
 
 }

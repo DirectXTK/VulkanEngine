@@ -267,11 +267,11 @@ VkPipeline Pipeline::CreatePipeline(const PipelineDesc& desc,VkDevice device)
     blendstate.attachmentCount = 2;
 
 
-    //VkDynamicState DynamicState[5] = { VK_DYNAMIC_STATE_STENCIL_TEST_ENABLE,VK_DYNAMIC_STATE_STENCIL_WRITE_MASK,VK_DYNAMIC_STATE_STENCIL_OP,VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK,VK_DYNAMIC_STATE_STENCIL_REFERENCE };
+    VkDynamicState DynamicState[] = {VK_DYNAMIC_STATE_SCISSOR  };
 
-  //  VkPipelineDynamicStateCreateInfo DynamicStateCreateInfo{VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO};
-   // DynamicStateCreateInfo.dynamicStateCount = 0;
-  //  DynamicStateCreateInfo.pDynamicStates = nullptr;
+    VkPipelineDynamicStateCreateInfo DynamicStateCreateInfo{VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO};
+    DynamicStateCreateInfo.dynamicStateCount = ARRAYSIZE(DynamicState);
+    DynamicStateCreateInfo.pDynamicStates = DynamicState;
     
  
 
@@ -287,7 +287,7 @@ VkGraphicsPipelineCreateInfo pipeline{};
     pipeline.pMultisampleState = &multisampleinfo;
     pipeline.pColorBlendState = &blendstate;
     pipeline.pDepthStencilState = &DepthStencilCreateInfo;
-    pipeline.pDynamicState = nullptr;
+    pipeline.pDynamicState = &DynamicStateCreateInfo;
     pipeline.layout = desc.PipelineLayout;
     pipeline.renderPass = desc.RenderPass;
     pipeline.subpass = 0;
