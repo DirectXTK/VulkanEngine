@@ -75,8 +75,8 @@ void FontTestingLayer::OnGUI()
 	gui->Panel("MainPanel",{0.0f,0.0f},{1.0f,1.0f,1.0f,1.0f},{0.5f,0.5f},0,true,false);
 
 	gui->Panel("RightPanel",{-0.5f,0.0f},{0.0f,0.0f,1.0f,1.0f},{0.45f,0.9f},0,false,true);
-	gui->Text("LONGSTR",a,{0.0f,-0.2f},{1.0f,1.0f,1.0f,1.0f},{0.5f,0.5f});
-	gui->Text("LONGSTR23",a,{0.0f,-3.0f},{1.0f,1.0f,1.0f,1.0f},{0.5f,0.5f});
+	gui->Text("LONGSTR",a,{0.0f,0.0f},{1.0f,1.0f,1.0f,1.0f},{0.5f,0.5f});
+	gui->Text("LONGSTR23",a,{0.0f,-0.1f},{1.0f,1.0f,1.0f,1.0f},{0.5f,0.5f});
 
 	gui->EndPanel();
 	gui->Panel("Left",{0.5f,0.0f},{1.0f,1.0f,0.0f,1.0f},{0.45f,0.9f},0,false,true);
@@ -87,6 +87,8 @@ void FontTestingLayer::OnGUI()
 	gui->Slider("FONTCOLOR1",&fontColor.r,{0.0f,-1.4f},{1.0f,0.5f,0.5f,0.9f},{0.2f,0.1f},0.1f,{0.0f,1.0f},1);
 	gui->Slider("FONTCOLOR2",&fontColor.g,{0.0f,-2.6f},{0.5f,1.0f,0.5f,0.9f},{0.2f,0.1f},0.1f,{0.0f,1.0f},1);
 	gui->Slider("FONTCOLOR3",&fontColor.b,{0.0f,-3.8f},{0.5f,0.5f,1.0f,0.9f},{0.2f,0.1f},0.1f,{0.0f,1.0f},1);
+	if(gui->CheckBox("CEH",{0.8f,-0.2},{0.1f,0.1f},{1.0f,1.0f,0.8f,1.0f})){
+	}
 
 
 	gui->EndPanel();

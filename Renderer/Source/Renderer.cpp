@@ -608,6 +608,8 @@ void Renderer::DrawVertices(Vertex* vertices,uint32_t vertexCount,GUUID textureI
             FlushGUI();
         else if(m_CurrentScissor.offset.x != extent[0] || m_CurrentScissor.offset.y != offset[1])
             FlushGUI();
+        else 
+            return;
         m_CurrentScissor.offset.x = offset[0];
         m_CurrentScissor.offset.y = offset[1];
         m_CurrentScissor.extent.width = extent[0];
@@ -1913,7 +1915,6 @@ void Renderer::DrawBatch()
     for (uint32_t i = 0; i < m_DrawCommandsGUI.size(); i++) {
         DrawCommand DrawCall = m_DrawCommandsGUI[i];
         uint64_t VertexBufferOffset = {m_DrawCommandsGUI[i].VertexBufferOffset*sizeof(Vertex)};
-        
         vkCmdSetScissor(m_CurrentCommandBuffer,0,1,&DrawCall.Scissor);
         vkCmdBindVertexBuffers(m_CurrentCommandBuffer, 0, 1, m_VertexBufferGUI[m_DrawCommandsGUI[i].VertexBufferIndex]->GetBuffer(), &VertexBufferOffset);
 

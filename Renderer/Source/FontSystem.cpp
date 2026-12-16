@@ -765,6 +765,7 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 	font->Advance = advance;
 	font->FontName = fontName;
 	font->FullFontPath = m_CurrentFontPath;
+	font->Color = m_FontColor;
 	font->NewLineSize = 1.25f*m_CharacterSize;
 
 	m_TextureSize = { FontAtlasWidth,FontAtlasHeight };
