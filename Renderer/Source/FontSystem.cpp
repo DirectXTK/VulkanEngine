@@ -3,44 +3,59 @@
 #include "Application.h"
 #include "CommandBuffer.h"
 #include "freetype/ftglyph.h"
-FontSystem* g_FontSystem{};
 FontSystem::FontSystem()
 {
 	m_Renderer = Application::GetRenderer();
-	g_FontSystem = this;
 	FT_Error error = FT_Init_FreeType(&m_Library);
 	if (error) 
 		Core::Log(ErrorType::Error, "Failed to initialize FreeType.");
-
-	//try to load any font or a default one
+	//Application smt getting default font path
 	const char* FontPath = "/users/jimy/Repos/VulkanEngine/Resources/Fonts/Sacrifice.ttf";
-	//const char* FontPath = "/users/jimy/Repos/VulkanEngine/Resources/Fonts/Daydream.ttf";
-	//Day dream causes crashes.
-	m_CurrentFont = LoadFont(FontPath);
-	m_Renderer->SetCurrentFont(m_CurrentFont);
+	LoadLibrary(FontPath);
+	m_CurrentFont = LoadFontNotSet();
+	Application::GetRenderer()->SetCurrentFont(m_CurrentFont);
 }
-Asset<Font> FontSystem::LoadFont(const std::string& filePath){
-	std::string Name = Core::GetFileName(filePath);
-	GUUID fontID = Core::GetStringHash("FONT"+Name+std::to_string(m_CharacterSize));
+bool FontSystem::LoadLibrary(const std::string& path){
+	if(m_Face)
+	{
+		FT_Done_Face(m_Face);
+		m_Face = nullptr;
+	}
+	FT_Error error = FT_New_Face(m_Library,path.c_str(),0,&m_Face);
+	if (error == FT_Err_Unknown_File_Format) {
+		Core::Log(ErrorType::Error, "Unknown file format of font");
+		return false;
+	}
+	else if(error)
+	{
+		Core::Log(ErrorType::Error, "Failed to load font error=",(int)error,"path=",path);
+		return false;		
+	}
+	m_CurrentFontPath =path;
+	m_TrueTypeFontName = Core::GetFileName(path);
+
+	return true;
+}
+void FontSystem::LoadTrueTypeFont(const std::string& path){
+	if(m_TrueTypeFontName == Core::GetFileName(path))
+		return;
+	LoadLibrary(path);
+}
+void FontSystem::SetFontSize(uint32_t fontSize){
+	m_CharacterSize = fontSize;
+	//WORKING HERE!!!!
+}
+Asset<Font> FontSystem::LoadFontNotSet(){
+	GUUID fontID = Core::GetStringHash("FONT"+m_TrueTypeFontName+std::to_string(m_CharacterSize));
 	if(Application::HasAsset(fontID)){
 		return Application::GetAsset<Font>(fontID);
 	}
-	//loads the font
-	FT_Error error = FT_New_Face(m_Library, filePath.c_str(), 0, &m_Face);
-	if (error == FT_Err_Unknown_File_Format) {
-		Core::Log(ErrorType::Error, "Unknown file format of font");
-	}
-	else if (error) {
-		Core::Log(ErrorType::Error, "Failed to open/read or the font is broken ");
-		return Asset<Font>();
-	}
 	
-	Asset<Font> asset= ReRenderFaces("FONT"+Name+std::to_string(m_CharacterSize),Core::GetFileName(filePath));
+	Asset<Font> asset= ReRenderFaces("FONT"+m_TrueTypeFontName+std::to_string(m_CharacterSize),m_TrueTypeFontName);
 	
-	//LASTERROR
-	//FT_Done_Face(m_Face);
 	return asset;
 }
+
 
 void FontSystem::Run(void* app,void* iRenderer)
 {
@@ -49,7 +64,6 @@ void FontSystem::Run(void* app,void* iRenderer)
 
 void FontSystem::SetCharcterSize(uint32_t CharSize)
 {
-	Core::Log("Old");
 	if (CharSize == m_CharacterSize)
 		return;
 
@@ -57,7 +71,6 @@ void FontSystem::SetCharcterSize(uint32_t CharSize)
 
 	if(m_CurrentFont){
 		m_CurrentFont = ReRenderFaces("FONT"+m_CurrentFont.GetData()->FontName+std::to_string(m_CharacterSize),m_CurrentFont.GetData()->FontName);
-		m_Renderer->SetCurrentFont(m_CurrentFont);
 
 	}
 }
@@ -76,27 +89,16 @@ Texture* FontSystem::GetFontAtlas()
 {
 	return m_FontAtlas;
 }
-void FontSystem::SetFont(const std::string& fontPath){
-	std::string absPath = std::filesystem::absolute(fontPath);
-	Asset<Font> asset = LoadFont(absPath);
-	if(asset){
-		m_CurrentFont = asset;
-		Application::GetRenderer()->SetCurrentFont(m_CurrentFont);
+void FontSystem::SetFont(GUUID fontAssetID){
+	Asset<Font> fontAsset = Application::GetAsset<Font>(fontAssetID);
+	if(!fontAsset)
 		return;
-	}
-	Core::Log("Failed to FontSystem::SetFont(){path=",absPath,"}");
+	m_CurrentFont = fontAsset;
 }
-void FontSystem::SetFont(GUUID ID)
-{
-	Asset<Font> font = Application::GetAsset<Font>(ID);
-	if(font){
-		m_CurrentFont = font;
-		Application::GetRenderer()->SetCurrentFont(m_CurrentFont);
-		return;
-	}
-	Core::Log(ErrorType::Error,"Failed to PushFont ID{",ID.ID,"]");
-	return;
+void FontSystem::SetFont(Asset<Font> fontAsset){
+	m_CurrentFont = fontAsset;
 }
+
 void FontSystem::OnEvent(Event& event){
 	if(event.GetEventType() == EventType::KEYBOARD)
 		OnKeyBoardEvent((KeyBoardEvent&)event);
@@ -339,7 +341,7 @@ void FontSystem::InputText(const char* ID, char* Buffer,uint64_t BufferSize, Flo
 				m_IsArrowActive = false;
 				
 			}
-			render->DrawText(Buffer,BufferSize,{BoundingBox[0].x,BoundingBox[1].y}, BoundingBox, m_Padding, m_CharacterSize, SelectID, m_ArrowPosition-stringOffset);
+			render->DrawText(Buffer, BufferSize,{BoundingBox[0].x,BoundingBox[1].y}, BoundingBox, m_Padding, m_CharacterSize, SelectID, m_ArrowPosition-stringOffset);
 			return;
 		}
 	}
@@ -418,11 +420,7 @@ Float2 FontSystem::CalculateRecSizeWithText(const char* str,uint32_t strSize,con
 
 	return ret;
 }
-
-
-
-void FontSystem::Text(GUUID id, const char* Message, Float2 Position, Float2 MaxSize)
-{
+void FontSystem::Text(GUUID id, const char* Message, Float2 Position,Float2 MaxSize, Float2 boundingBoxOffset[4]){
 	Render* renderer = Application::GetRender();
 	
 	GUUID SelectID =id;
@@ -457,13 +455,20 @@ void FontSystem::Text(GUUID id, const char* Message, Float2 Position, Float2 Max
 	BoundingBox[0] = { Position.x-Size.x ,Position.y-Size.y };
 	BoundingBox[1] = { Position.x -Size.x,Position.y + Size.y };
 	BoundingBox[2] = { Position.x + Size.x,Position.y + Size.y };
-	BoundingBox[3] = { Position.x + Size.x,Position.y-Size.y };
-
+	BoundingBox[3] = { Position.x + Size.x,Position.y-Size.y};
+	if(boundingBoxOffset){
+		BoundingBox[0]= {BoundingBox[0].x+boundingBoxOffset[0].x,BoundingBox[0].y+boundingBoxOffset[0].y};
+		BoundingBox[1]= {BoundingBox[1].x+boundingBoxOffset[1].x,BoundingBox[1].y+boundingBoxOffset[1].y};
+		BoundingBox[2]= {BoundingBox[2].x+boundingBoxOffset[2].x,BoundingBox[2].y+boundingBoxOffset[2].y};
+		BoundingBox[3]= {BoundingBox[3].x+boundingBoxOffset[3].x,BoundingBox[3].y+boundingBoxOffset[3].y};
+	}
 	//DrawBorder(Position, Size, SelectID);
 
 	renderer->DrawText(Message,strlen(Message)+1, { BoundingBox[0].x,BoundingBox[1].y }, BoundingBox, m_Padding, m_CharacterSize, SelectID,-1);
 
+
 }
+
 void FontSystem::DrawBorder(Float2& Position,Float2& Size,GUUID ID)
 {
 	Render* renderer = Application::GetRender();
@@ -734,7 +739,7 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 			
 		MaxCord[SubTextureIndex].x = (float)glyphRight ;
 		MaxCord[SubTextureIndex].y =  glyphBottom;
-
+		
 		advance[SubTextureIndex].x = (slot->advance.x>>6);
 		advance[SubTextureIndex].y = (slot->advance.y>>6);
 
@@ -742,6 +747,7 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 		for (uint32_t x = 0; x < slot->bitmap.width; x++) {	
 			for (uint32_t y = 0; y < slot->bitmap.rows; y++) {
 				AtlasMapBitmap[(uint32_t)OffsetX+x + ((y + (uint32_t)OffsetY)* (uint32_t)FontAtlasWidth )] |= uint32_t(slot->bitmap.buffer[(y * slot->bitmap.width+x)]<<24);
+				AtlasMapBitmap[(uint32_t)OffsetX+x + ((y + (uint32_t)OffsetY)* (uint32_t)FontAtlasWidth )] |= 0x00FFFFFF;
 			}
 		}
 		OffsetX += (float)AtlasCoords[SubTextureIndex].Width;
@@ -758,6 +764,8 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 	font->TextureID = Core::GetStringHash("FontTexture:"+std::to_string(m_CharacterSize)+":"+fontName);
 	font->Advance = advance;
 	font->FontName = fontName;
+	font->FullFontPath = m_CurrentFontPath;
+	font->Color = m_FontColor;
 	font->NewLineSize = 1.25f*m_CharacterSize;
 
 	m_TextureSize = { FontAtlasWidth,FontAtlasHeight };
@@ -795,6 +803,12 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 	}
 	delete[] AtlasMapBitmap;
 	return asset;
+}
+void FontSystem::SetFontColor(const Float4& color){
+	if(m_CurrentFont){
+		m_CurrentFont.GetData()->Color = color;
+		m_FontColor = color;
+	}
 }
 void FontSystem::PushStyle(const GUI::Style& style,void* StyleData) {
 	m_Style.push(style);

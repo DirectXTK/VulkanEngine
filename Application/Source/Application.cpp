@@ -173,9 +173,11 @@ bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
      
      m_FontSystem = new FontSystem();
      
+     
      m_GUIRenderer = new GUIRenderer(this, false);
      m_Render = new Render(m_Renderer,m_GUIRenderer);
-
+     //set default font
+    m_Render->SetFont(m_FontSystem->GetCurrentFont(),m_FontSystem->GetCurrentFont().GetData()->FontSize,m_FontSystem->GetCurrentFont().GetData()->Color);
    
 
      m_PickBuffer = new Float2[m_Renderer->GetViewPortExtent().width*m_Renderer->GetViewPortExtent().height];
@@ -243,7 +245,6 @@ void Application::DrawRendererStatistics(){
         RendererStatistics& statistics = Application::GetApplication()->m_RendererStatistics;    
   
       //  Asset<Font> font = Application::GetAsset<Font>("EngineResources/Fonts/JetBrainsMono-Bold.ttf");
-              gui->SetFont("EngineResources/Fonts/JetBrainsMono-Bold.ttf",0);
             gui->Panel("GuiStatistics",{-0.7f,0.7f},{1.0f,1.0f,0.5f,1.0f},{0.3f,0.3f});
 
             GUI::BorderStyle style{sizeof(GUI::BorderStyle)};
@@ -355,6 +356,9 @@ void Application::UpdateRendererStatistics(){
         delete[] app->m_PickBuffer;
         app->m_PickBufferSize = app->m_Renderer->GetViewPortExtent().width*app->m_Renderer->GetViewPortExtent().height*sizeof(Float2);
         app->m_PickBuffer = new Float2[app->m_PickBufferSize];
+    }
+    if(event.GetEventType() == EventType::APPSHUTDOWN){
+        app->m_Running = false;
     }
 
     app->m_GUIRenderer->OnEvent(event);

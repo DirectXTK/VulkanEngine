@@ -16,7 +16,7 @@ public:
 	GUIRenderer(Application* app, bool SaveState);
 	void BeginGUI();
 
-	void Panel(const std::string& ID, Float2 Position, Float4 Color, Float2 Size, GUUID TextureHandle = 0, bool Dragable = false);
+	void Panel(const std::string& ID, Float2 Position, Float4 Color, Float2 Size, GUUID TextureHandle = 0, bool Dragable = false,bool scrollable = false);
 
 
 
@@ -28,7 +28,7 @@ public:
 	void Slider(const std::string& strID, float* number,const Float2& Position,const  Float4& color, const Float2& Size,const  float SlideAmount,const  Float2& MinMax,const  uint32_t DecimalPlaces=3);
 	void Slider(const std::string& strID, int* number,const  Float2& Position,const Float4& color ,const Float2& Size,const  float SlideAmount=0.01f);
 
-	void Quad(const Float2& position,const Float2& size,const Float4& color,GUUID textureID=0);
+	void Quad(const Float2& position,const Float2& size,const Float4& color,GUUID textureID=0,GUUID id=0);
 
 	//returns true if checkbox is currently checked
 	bool CheckBox(const std::string& id,const Float2& position,const Float2& size,const Float4& color,GUUID customCheckBoxTexture = 0,bool disableTurningOn= false,void(*OnClickCallback)(bool,void*) = nullptr,void* customCallbackData = nullptr);
@@ -49,10 +49,6 @@ public:
 
 	void PopStyle();
 
-	//fontsize = 0 means kep the last one if strId is empty then use the last font
-	void SetFont(const std::string& strID,uint32_t fontSize=0);
-	//fontsize = 0 means kep the last one if id is 0 then use the last font
-	void SetFont(GUUID id,uint32_t fontSize=0);
 
 	bool IsObjectHovered(GUUID objID);
 	bool IsObjectHovered(const std::string& strID);
@@ -79,6 +75,8 @@ private:
 
 	//returns offset for current line is more characters are added
 	uint32_t UpdateLineStarts(std::vector<uint64_t>& lineStarts,const char* buffer,uint64_t bufferSize,uint64_t arrowPosition);
+	//returns false if rendering should be skipped altogether
+	bool ApplyPanelPositionAndScale(Float2& position,Float2& size);
 
 	void DrawTooltips();
 	friend Application;
@@ -86,10 +84,14 @@ private:
 	Application* m_Application{};
 	struct PanelData {
 		Float2 Position{};
+		//Used for scrolling
+		Float2 LogicalPosition{};
 		Float2 Size{};
 		GUUID ID{};
+		bool Scrollable{false};
 		PanelData* pParent{};
 		Float2 Offset{};
+		Float2 ScrollableMinItemPos{std::numeric_limits<float>::max(),std::numeric_limits<float>::max()};
 	};
 	struct ButtonData {
 		bool IsPressed{ false };

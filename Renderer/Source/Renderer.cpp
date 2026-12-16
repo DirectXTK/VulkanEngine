@@ -603,6 +603,19 @@ void Renderer::DrawVertices(Vertex* vertices,uint32_t vertexCount,GUUID textureI
         }
         m_StatisticsCurrentTime-= deltaTime;
     }
+    void Renderer::SetScissor(uint32_t offset[2],uint32_t extent[2]){
+        if(m_CurrentScissor.extent.width != extent[0] || m_CurrentScissor.extent.height != extent[1])
+            FlushGUI();
+        else if(m_CurrentScissor.offset.x != extent[0] || m_CurrentScissor.offset.y != offset[1])
+            FlushGUI();
+        else 
+            return;
+        m_CurrentScissor.offset.x = offset[0];
+        m_CurrentScissor.offset.y = offset[1];
+        m_CurrentScissor.extent.width = extent[0];
+        m_CurrentScissor.extent.height = extent[1];
+
+    }
     void Renderer::ResetFrameData(){
             m_DrawCallCountGUI = 0;
             m_DrawCallCountGeometry =0;
@@ -632,6 +645,11 @@ void Renderer::DrawVertices(Vertex* vertices,uint32_t vertexCount,GUUID textureI
             Vertex* temp = m_VerticesQuad;
             m_VerticesQuad = m_VerticesGUI;
             m_VerticesGUI = temp;
+
+            //set the scissor to the current size.
+            m_MainScissor.extent = m_SwapChain->GetExtent();
+            m_CurrentScissor.extent = m_SwapChain->GetExtent();
+
 
     }
     void Renderer::BeginFrame(const Float2& cameraPos,const Float2& cameraSize,glm::mat4 viewproj){    
@@ -785,7 +803,7 @@ void Renderer::DrawVertices(Vertex* vertices,uint32_t vertexCount,GUUID textureI
         }
         */
 
-        m_DrawCommandsGUI.push_back({ m_VertexPointerQuad-m_VertexBufferOffsetGUI,m_CurrentVertexBufferIndexGUI,m_VertexBufferOffsetGUI,m_DrawCallCountGUI + m_DrawCallCountGeometry });
+        m_DrawCommandsGUI.push_back({ m_VertexPointerQuad-m_VertexBufferOffsetGUI,m_CurrentVertexBufferIndexGUI,m_VertexBufferOffsetGUI,m_DrawCallCountGUI + m_DrawCallCountGeometry,m_CurrentScissor });
 
         m_VertexCountPerDrawCall += m_VertexPointerQuad;
         if (m_VertexPointerQuad >= m_VertexGUIRemaining) {
@@ -844,7 +862,7 @@ void Renderer::DrawVertices(Vertex* vertices,uint32_t vertexCount,GUUID textureI
         }
             */
 
-        m_DrawCommandsGeometry.push_back({ m_VertexPointerQuad-m_VertexBufferOffset,m_CurrentVertexBufferQuadIndex,m_VertexBufferOffset,m_DrawCallCountGUI + m_DrawCallCountGeometry });
+        m_DrawCommandsGeometry.push_back({ m_VertexPointerQuad-m_VertexBufferOffset,m_CurrentVertexBufferQuadIndex,m_VertexBufferOffset,m_DrawCallCountGUI + m_DrawCallCountGeometry ,m_MainScissor});
         m_VertexCountPerDrawCall += m_VertexPointerQuad;
         if (m_VertexPointerQuad >= m_VertexCountRemaining) {
             m_StaggingBufferGeometry[m_CurrentVertexBufferQuadIndex]->UploadToBuffer(m_Device, m_VerticesQuad, sizeof(Vertex) * m_VertexCount);
@@ -878,7 +896,7 @@ void Renderer::FlushInstance(){
         m_InstanceDescriptorRange = m_ParticleDescriptorOffset+m_TextureSlotCount;
     }
  
-    m_InstanceDrawCommands.push_back({4,0,m_CurrentInstanceVertexIndex*sizeof(VertexParticleData),0,m_InstanceCount});
+    m_InstanceDrawCommands.push_back({4,0,m_CurrentInstanceVertexIndex*sizeof(VertexParticleData),0,m_MainScissor,m_InstanceCount});
 
 
 
@@ -958,7 +976,7 @@ void Renderer::SubmitDrawParticleCommands(){
                 
             delete[] imageViews;
             delete[] samplers;
-
+         
             FlushInstance();
 
 
@@ -995,7 +1013,8 @@ void Renderer::SubmitDrawParticleCommands(){
             RenderPassBeginInfo.framebuffer = m_FrameBuffers[m_CurrentFrame].GetFrameBuffer(0);
 
             vkCmdBeginRenderPass(m_CurrentCommandBuffer, &RenderPassBeginInfo, VK_SUBPASS_CONTENTS_INLINE);
-    
+        
+         
             DrawBatch();
 
             vkCmdEndRenderPass(m_CurrentCommandBuffer);
@@ -1335,7 +1354,8 @@ void Renderer::SubmitDrawParticleCommands(){
     float Renderer::GetFONTDPI(){
         return 72;
     }
-    void Renderer::RenderText(const char* Message,uint64_t bufferSize, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex)
+    
+    void Renderer::RenderText(const char* Message,uint64_t bufferSize,const Float4& color, Float2 Position, Float2 BoundingBox[4], float FixedPadding,float CharSizePixels,GUUID id,int64_t PointerIndex)
     {
         //TEMP 
         CharSizePixels = m_CurrentFont.GetData()->FontSize;
@@ -1351,7 +1371,6 @@ void Renderer::SubmitDrawParticleCommands(){
         Texture* FontAtlasTexture{};
         uint64_t stringLen{bufferSize};
 
-        Float4 Color{ 1.0f,1.0f,1.0f,1.0f };
         float CharSizeNorm{};
 
         float SpaceBetweenLines{ };
@@ -1398,7 +1417,6 @@ void Renderer::SubmitDrawParticleCommands(){
             Float2 Size{};
             int32_t LetterIndex = Message[i];
     
-          
                //draw pointer
             if(PointerIndex ==i  ){
                 Float2 ndcPenPos = Core::ToNDC({penPosX,penPosY-(CharSizePixels*0.25f)});
@@ -1475,7 +1493,8 @@ void Renderer::SubmitDrawParticleCommands(){
             Float2 glyphPosPixelMin = Core::ToNDC(MinCord);
             Float2 glyphPosPixelMax =Core::ToNDC(MaxCord);
 
-            //stop Rendering if it hits bottom boundrie
+            //stop Rendering if it hits bottom boundry
+           
             if(glyphPosPixelMin.y < BoundingBox[0].y){
                 return;
             }
@@ -1483,6 +1502,7 @@ void Renderer::SubmitDrawParticleCommands(){
             if(glyphPosPixelMax.x > BoundingBox[3].x){
                 MaxCord = font->MaxCord[LetterIndex];
                 MinCord = font->MinCord[LetterIndex];
+
 
                 penPosX = (Position.x * 0.5f + 0.5f) * GetViewPortExtent().width;
                 penPosY += 1.25f*+m_CurrentFont.GetData()->FontSize;
@@ -1503,7 +1523,11 @@ void Renderer::SubmitDrawParticleCommands(){
                          return;
                  }
             }
-           
+             if(glyphPosPixelMin.y > BoundingBox[1].y){
+                penPosX += advance.x;
+                continue;
+             }
+             
             
 
 
@@ -1520,10 +1544,10 @@ void Renderer::SubmitDrawParticleCommands(){
 
           
 
-            m_VerticesQuad[m_VertexPointerQuad].Color = Color;
-            m_VerticesQuad[m_VertexPointerQuad + 1].Color = Color;
-            m_VerticesQuad[m_VertexPointerQuad + 2].Color = Color;
-            m_VerticesQuad[m_VertexPointerQuad + 3].Color = Color;
+            m_VerticesQuad[m_VertexPointerQuad].Color = color;
+            m_VerticesQuad[m_VertexPointerQuad + 1].Color = color;
+            m_VerticesQuad[m_VertexPointerQuad + 2].Color = color;
+            m_VerticesQuad[m_VertexPointerQuad + 3].Color = color;
 
 
 
@@ -1861,7 +1885,7 @@ void Renderer::DrawBatch()
     for (int i = 0; i < m_DrawCommandsGeometry.size(); i++) {
         DrawCommand DrawCall = m_DrawCommandsGeometry[i];
         VkDeviceSize VertexBufferOffset{ DrawCall.VertexBufferOffset*sizeof(Vertex)};
-
+        vkCmdSetScissor(m_CurrentCommandBuffer,0,1,&m_MainScissor);
 
         vkCmdBindVertexBuffers(m_CurrentCommandBuffer, 0, 1, m_VertexBufferGeometry[DrawCall.VertexBufferIndex]->GetBuffer(), &VertexBufferOffset);
 
@@ -1891,8 +1915,7 @@ void Renderer::DrawBatch()
     for (uint32_t i = 0; i < m_DrawCommandsGUI.size(); i++) {
         DrawCommand DrawCall = m_DrawCommandsGUI[i];
         uint64_t VertexBufferOffset = {m_DrawCommandsGUI[i].VertexBufferOffset*sizeof(Vertex)};
-
-
+        vkCmdSetScissor(m_CurrentCommandBuffer,0,1,&DrawCall.Scissor);
         vkCmdBindVertexBuffers(m_CurrentCommandBuffer, 0, 1, m_VertexBufferGUI[m_DrawCommandsGUI[i].VertexBufferIndex]->GetBuffer(), &VertexBufferOffset);
 
         vkCmdBindIndexBuffer(m_CurrentCommandBuffer, *m_IndexBuffersQuad->GetBuffer(), Offset, VK_INDEX_TYPE_UINT32);
