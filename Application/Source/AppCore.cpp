@@ -1,5 +1,48 @@
 #include "AppCore.h"
+#include "Application.h"
 namespace Core {
+    #ifdef DEBUG
+        static std::unordered_map<GUUID,std::string> GlobalStringHashes{};
+        const std::string& GetStringPathFromGUUID(GUUID id){
+            return GlobalStringHashes[id];
+        }
+     GUUID GetStringHash(std::string_view Path)
+    {
+        uint64_t hash = 14695981039346656037ull;
+
+        for (char c : Path)
+        {
+          hash ^= static_cast<unsigned char>(c);
+         hash *= 1099511628211ull;
+        }
+
+            GlobalStringHashes[GUUID(hash)] = Path;
+      
+        return  GUUID(hash);
+     }
+    #endif
+    std::unordered_map<std::thread::id,std::string> g_ScopedTimerToFileStrings{};
+    ScopedTimerToFile::ScopedTimerToFile(const std::string& str,uint16_t functionDepth): m_FunctionName(str),m_FunctionDepth(functionDepth){
+			m_Start = std::chrono::high_resolution_clock::now();
+    }
+    ScopedTimerToFile::~ScopedTimerToFile(){
+        std::string retStringToPrevFunc{};
+        std::ofstream output("ApplicationProfilling.txt",std::ios::app);
+        auto now = std::chrono::high_resolution_clock::now();
+		const std::chrono::duration<double,std::milli> elapsed = now-m_Start;
+        if(m_FunctionDepth ==0){
+            std::string threadName =Application::GetThreadName(std::this_thread::get_id()); 
+            if(threadName.empty())
+		        output <<"T"<<std::this_thread::get_id()<<" "<<m_FunctionName << " took: "<< elapsed.count()<<"ms \n";
+            else
+		        output <<threadName<<" "<<m_FunctionName << " took: "<< elapsed.count()<<" ms "<<"\n";
+                return;
+        }
+		    output <<m_FunctionName <<" took: "<< elapsed.count()<<" ms"<<" depth "<<m_FunctionDepth<<"<-";
+
+    }
+
+    
         ScopedTimer::ScopedTimer(){
 			auto now = std::chrono::system_clock::now();
 			m_Start = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count();
@@ -20,8 +63,10 @@ namespace Core {
 			Core::Log("This function took:", end/1000.f," ms");
 			return end;
 		}
-	
-	GUUID GetStringHash(const std::string& Path) {return (uint64_t)std::hash<std::string>{}(Path); }
+  
+    const std::string GenerateFontFullName(uint32_t charSize,const std::string& name){
+        return "FONT"+name+std::to_string(charSize);
+    }
     std::string GetFileName(const std::string& path){
 		uint64_t offset = path.find_last_of("/");
 		if(offset ==(uint64_t)-1)

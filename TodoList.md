@@ -22,4 +22,4 @@ Add ability to change font sizes and cache them
 Debug mode for seing outlines
 # Debug features
 Table from ids to asset name/path
-
+Hard stop to stop the logic thread.

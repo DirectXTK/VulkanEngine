@@ -27,13 +27,18 @@ void ChechCommands(Application* app,std::string Command){
             Core::Log("This asset isn't loaded to asset manager.");
 
     }
+    else if(Command == "pause"){
+        Event event(EventType::PAUSE);
+        Application::DispatchEvent(event);
+    }
     else if(Command == "help"){
         Core::Log("prtassets -prints all loaded assets");
         Core::Log("exit -exits the program");
+        Core::Log("pause -pauses the program or use again to unpause");
     }else if(Command == "exit"){
         app->QueueShutDown();
     }else{
-        Core::Log("Invalid command");
+        Core::Log("Invalid command type help for command list");
     }
 }
 void Application::CopyToClipBoard(const std::string_view& str){
@@ -71,6 +76,11 @@ bool Application::HasAsset(GUUID id){
     Application* app = GetApplication();
     return app->GetAssetManager()->HasAsset(id);
 }
+bool Application::HasAsset(const std::string& str){
+    Application* app = GetApplication();
+    return app->GetAssetManager()->HasAsset(str);
+}
+
 
 bool Application::IsMouseClicked(const MouseCodes& codes,bool hold){
     Application* app = GetApplication();
@@ -119,6 +129,11 @@ void Application::LogSystemAndAppInformation(){
 }
 bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
 
+    //Profilling
+    if(std::filesystem::exists("ApplicationProfilling.txt")){
+        std::filesystem::remove("ApplicationProfilling.txt");
+    }
+
     m_Specs = specs;
 
 
@@ -165,13 +180,19 @@ bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
      //Init a* path finding algorith system
     // m_PathFinderSystem = new PathSystem(1000,1000,{0.025f,0.025f});
 
-    m_AssetManager.LoadAllAssets("/users/jimy/Repos/VulkanEngine/EngineResources/",AssetType::TEXTURE);
+    //m_AssetManager.LoadAllAssets("/users/jimy/Repos/VulkanEngine/EngineResources/",AssetType::TEXTURE);
     m_AssetManager.LoadAllAssets("/users/jimy/Repos/VulkanEngine/EngineResources/",AssetType::SHADER);
 
      m_AssetManager.DebugStatistics(false);
      m_Renderer->InitializePipeline(500);
      
      m_FontSystem = new FontSystem();
+
+     const std::string defaultFont{"FONTJetBrainsMono-Bold14"};
+
+     Application::GetAssetManager()->LoadAllAssets("EngineResources/Fonts/",AssetType::FONT);
+     m_FontSystem->SetFont(Core::GetStringHash(defaultFont));
+     
      
      
      m_GUIRenderer = new GUIRenderer(this, false);
@@ -185,7 +206,8 @@ bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
 
      if(specs.AppDebugging)
         LogSystemAndAppInformation();
-
+    LoadEngineResources();
+    
      return true;
 
  }
@@ -243,7 +265,7 @@ Float2 Application::GetMousePosChangeNorm(){
 void Application::DrawRendererStatistics(){
        GUIRenderer* gui = (GUIRenderer*)Application::GetGUIRenderer();
         RendererStatistics& statistics = Application::GetApplication()->m_RendererStatistics;    
-  
+        
       //  Asset<Font> font = Application::GetAsset<Font>("EngineResources/Fonts/JetBrainsMono-Bold.ttf");
             gui->Panel("GuiStatistics",{-0.7f,0.7f},{1.0f,1.0f,0.5f,1.0f},{0.3f,0.3f});
 
@@ -309,6 +331,8 @@ void Application::Shutdown(){
 }
 void Application::QueueShutDown(){
     Application::GetApplication()->m_Running =false;
+    Event event(EventType::WINDOWSHUTDOWN);
+    Application::DispatchEvent(event);
 }
 
  void Application::LoadAssets(std::string Path, AssetType type)
@@ -336,6 +360,24 @@ void Application::UpdateContent(uint32_t index){
     buffer->LoadFromBufferToVar(Application::GetApplication()->m_PickBuffer,Application::GetApplication()->m_PickBufferSize);
 
 }
+void Application::SetGlobalTimer(GUUID id,float time,void(*CallbackFn)(void*),void* arg ){
+    Application* app = Application::GetApplication();
+    app->m_GlobalTimers[id] = {time,CallbackFn,arg};
+}
+void Application::EndGlobalTimer(GUUID id){
+    Application* app = Application::GetApplication();
+    auto index = app->m_GlobalTimers.find(id);
+    if(index != app->m_GlobalTimers.end()){
+        app->m_GlobalTimers.erase(index);
+    }
+}
+std::string Application::GetThreadName(std::thread::id threadID){
+    Application* app = GetApplication();
+    auto index = app->m_ThreadNames.find(threadID);
+    if(index == app->m_ThreadNames.end())
+        return "";
+    return index->second;
+}
 void Application::UpdateRendererStatistics(){
         RendererStatistics& statistics = Application::GetApplication()->m_RendererStatistics;    
         const float updatePeriod{SEC(0.15f)};
@@ -349,7 +391,12 @@ void Application::UpdateRendererStatistics(){
             m_RendererStatisticsUpdate = updatePeriod;
         }
 }
- void Application::DispatchEvent(Event& event){
+void Application::LoadEngineResources(){
+    Application* app = Application::GetApplication();
+
+    app->m_AssetManager.LoadAllAssets("EngineResources/",AssetType::NONE);
+}
+void Application::DispatchEvent(Event& event){
     Application* app = Application::GetApplication();
 
     if(event.GetEventType() == EventType::WINDOWRESIZE){
@@ -361,13 +408,65 @@ void Application::UpdateRendererStatistics(){
         app->m_Running = false;
     }
 
+
     app->m_GUIRenderer->OnEvent(event);
     app->m_FontSystem->OnEvent(event);
     app->m_Renderer->OnEvent(event);
     app->m_LayerController.OnEvent(event);
  }
+float Application::GetGlobalTimerTime(GUUID id){
+    Application* app = Application::GetApplication();
+    auto index = app->m_GlobalTimers.find(id);
+    if(index != app->m_GlobalTimers.end())
+        return index->second.TimerTime;
+    return -1;
+}
+void Application::UpdateGlobalTimers(){
+    Application* app = Application::GetApplication();
 
- void Application::Run(){
+    float deltaTime = (float)app->m_DeltaTime;
+    for(auto it = app->m_GlobalTimers.begin();it != app->m_GlobalTimers.end();){
+        it->second.TimerTime-=deltaTime;
+        if(it->second.TimerTime <= 0.0f){
+            if(it->second.CallbackFn)
+                it->second.CallbackFn(it->second.Arg);
+            it = app->m_GlobalTimers.erase(it);
+        }else{
+            it++;
+        }
+    }
+}
+void Application::SetCursor(Core::Cursor cursor,Asset<Texture> customCursor){
+    Application* app = Application::GetApplication();
+    GLFWcursor* glfwCursor{};
+    switch(cursor){
+        case Core::Cursor::ARROW:{
+            glfwCursor = glfwCreateStandardCursor(GLFW_ARROW_CURSOR);
+            break;
+        }
+        case Core::Cursor::BEAM:{
+            glfwCursor = glfwCreateStandardCursor(GLFW_IBEAM_CURSOR);
+            break;
+        }
+        case Core::Cursor::HAND:{
+            glfwCursor = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
+            break;
+        }
+        case Core::Cursor::CUSTOM:{
+            //GLFWimage image{};
+            //glfwCursor= glfwCreateCursor(&image,0,0);
+            Core::Log("Not implemented");
+            break;
+        }
+
+        default:{
+            Core::Log("Not implemented");
+            return;
+        }
+    }
+    glfwSetCursor(app->m_Window->GetHandle(),glfwCursor);
+}
+void Application::Run(){
     std::atomic<bool> ThreadRunning(true);
     Application* app = GetApplication();
     GUIRenderer* gui = app->m_GUIRenderer;
@@ -376,12 +475,18 @@ void Application::UpdateRendererStatistics(){
     std::thread InputThread(RunCommandLineInputTemp,app,std::ref(ThreadRunning));
     app->m_RendererThread = new std::thread(RendererLoop,app->m_Renderer,app->m_GUIRenderer,app->m_Render);
 
+    //Init thread names
+    app->m_ThreadNames[app->m_RendererThread->get_id()] = "RendererThread";
+    app->m_ThreadNames[InputThread.get_id()] = "InputThread";
+    app->m_ThreadNames[std::this_thread::get_id()] = "MainThread";
+
     //temp
     float updatePerSec{100};
     double updateInterval{1000/updatePerSec};
 
-
+    app->m_LastFrameTime = Time::GetTimeMs();
     while(!glfwWindowShouldClose(app->m_Window->GetHandle())&& app->m_Running){
+
         //TEMP
         app->UpdateRendererStatistics();
       
@@ -392,7 +497,7 @@ void Application::UpdateRendererStatistics(){
         app->m_LastFrameTime = Time::GetTimeMs();
         double start = Time::GetTimeNs();
    
-
+        UpdateGlobalTimers();
         app->m_Renderer->SetApplicationThreadFrameTime(app->m_DeltaTime);
 
        // if(app->m_Specs.AppDebugging)

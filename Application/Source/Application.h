@@ -25,6 +25,7 @@ struct ApplicationSpecs{
     float ApplicationVersion{0.0f};
     //Renderer stuff
     Float4 ClearColor{ 0.5f,0.5f,0.5f,1.0f };
+
 };
 
 class Application {
@@ -41,7 +42,7 @@ public:
     template<typename REMOVEL>
     static void RemoveLayer(){Application::GetApplication()->m_LayerController.QueueRemoveLayer<REMOVEL>();}
     template<typename LAYER>
-    static LAYER* GetLayer(){Application::GetApplication()->m_LayerController.GetLayer<LAYER>();}
+    static LAYER* GetLayer(){return Application::GetApplication()->m_LayerController.GetLayer<LAYER>();}
 
     static float GetDeltaTime() { return (float)GetApplication()->m_DeltaTime; }
 
@@ -59,6 +60,7 @@ public:
     static void LoadAssets(std::string Path,AssetType type);
     static AssetType GetAssetType(GUUID id);
     static bool HasAsset(GUUID id);
+    static bool HasAsset(const std::string& str);
     template<typename ASSETTYPE>
     static Asset<ASSETTYPE> GetAsset(const std::string& strHandle){return GetApplication()->m_AssetManager.GetAsset<ASSETTYPE>(strHandle);}
     template<typename ASSETTYPE>
@@ -82,6 +84,7 @@ public:
     static Float2 GetMousePosChangeNorm();
     static Float2 GetMousePosNorm();
     static Float2 GetWorldMousePos();
+    static std::string GetThreadName(std::thread::id threadID);
     //Assets
     static uint64_t GetAssetCount(const AssetType& type); 
 
@@ -90,6 +93,7 @@ public:
     static bool RunCollision(Float2& fPos,Float2& fSize,Float2& sPos,Float2& sSize);
     //position needs to be Float2 and size must be Float2.
     static void RunCollisionAsync(void* objData,uint32_t posOffset,uint32_t sizeOffset,uint64_t objCount,uint64_t stride,int32_t isCollidedOffset=-1);
+
 
     static void RunAStar();
 
@@ -100,9 +104,15 @@ public:
     static bool DeleteApplication();
 
     static void DrawRendererStatistics();
+    static void SetGlobalTimer(GUUID id,float TimeInMS,void(*CallbackFn)(void*) = nullptr,void* arg = nullptr);
+    //returns -1 if timer is not found
+    static float GetGlobalTimerTime(GUUID id);
+    static void EndGlobalTimer(GUUID id);
 
     static void SetRendererThreadFrameTime(const float& frameTime){Application::GetApplication()->m_RendererThreadFrameTime = frameTime;}
     static float GetRendererThreadFrameTime(){return Application::GetApplication()->m_RendererThreadFrameTime;}
+
+    static void SetCursor(Core::Cursor cursor,Asset<Texture> customCursor = Asset<Texture>());
 
     //make this private/protected
     static void UpdateContent(uint32_t index);
@@ -115,12 +125,13 @@ private:
 
     void UpdateRendererStatistics();
     static void Shutdown();
-
+    static void UpdateGlobalTimers();
+    static void LoadEngineResources();
     //Debug
    static void LogSystemAndAppInformation();
     static Application* m_Application;
 
-
+    static void PauseApplication();
 
     Window* m_Window{};
 
@@ -133,12 +144,23 @@ private:
     std::vector<std::thread> m_ThreadPool{};
     std::thread* m_RendererThread{};
     float m_RendererThreadFrameTime{};
+    //for debuggin.
+    std::unordered_map<std::thread::id,std::string> m_ThreadNames{};
 
     Render* m_Render{};
     float m_RendererStatisticsUpdate{};
 
     ParticleSystem m_ParticleSystem{};
 
+    //Timer
+    //Global application pause.
+    struct GlobalTimerData{
+        float TimerTime{};
+        void(*CallbackFn)(void*){};
+        void* Arg{};
+    };
+    //the second is callback and can be nullptr.
+    std::unordered_map<GUUID,GlobalTimerData> m_GlobalTimers{};
     //selection
     Float2* m_PickBuffer{};
     uint64_t m_PickBufferSize{};

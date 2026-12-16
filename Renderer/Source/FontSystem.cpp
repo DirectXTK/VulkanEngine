@@ -610,8 +610,9 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 	AssetManager* manager = Application::GetAssetManager();
 	float dpi = Application::GetRenderer()->GetFONTDPI();
 	//check if font is already loaded and renderer
-	Asset<Font> asset = manager->GetAsset<Font>(fontID);
-	if(asset){
+	Asset<Font> asset{};
+	if(manager->HasAsset(fontID)){
+		asset = manager->GetAsset<Font>(fontID);
 		if(asset.GetData()->FontSize == m_CharacterSize)
 			return asset;
 	}
@@ -780,7 +781,7 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 
 	Texture* texture = new Texture(Application::GetRenderer()->GetContext(),textureCreateInfo,TextureType::Texture);
 	font->TextureAsset = manager->LoadAsset<Texture>(texture, AssetType::TEXTURE, "FontTexture:"+std::to_string(m_CharacterSize)+":"+fontName);
-	asset = manager->LoadAssetPerma<Font>(font, AssetType::FONT, fontID);
+	asset = manager->LoadAssetPerma<Font>(font, AssetType::FONT,"FONT"+fontName+std::to_string(m_CharacterSize));
 	}else{
 		Texture* texture = asset.GetData()->TextureAsset.GetData();
 		Context context = m_Renderer->GetContext();
