@@ -276,10 +276,7 @@ void AssetManager::DebugStatistics(bool GUI){
 
 }
 void AssetManager::LoadFont(const std::string& FilePath,const std::string& fileName){
-	Application::GetApplication()->m_FontSystem->LoadFont(FilePath);
-		auto it = m_Resources.find(fileName);
-			if(it != m_Resources.end())
-				return;
+	Core::Log("NOT IMPLEMENTED");
 }
 void AssetManager::LoadTexture(const std::string& filePath,const std::string& fileName)
 {	
