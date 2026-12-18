@@ -37,6 +37,7 @@ void ApplicationGUITestingLayer::OnRender(double deltaTime){
         Render* render = Application::GetRender();
         GenerateAsteriods();
 
+    Core::Log("Here",deltaTime);
 
 
         render->DrawQuad(m_RocketShip.Position,{1.0f,1.0f,1.0f,1.0f},m_RocketShip.Size,0);
@@ -65,7 +66,8 @@ void CheckIfTextIsEntered(char* buffer,uint64_t bufferSize,std::string& stream){
 }
 void ApplicationGUITestingLayer::OnGUI(){
     GUIRenderer& gui = *Application::GetGUIRenderer();
-
+    if(m_PlayingGame)
+        return;
     static char buffer[100]{"SEXYS"};
     static std::string stream{};
 

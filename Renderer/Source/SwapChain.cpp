@@ -22,7 +22,7 @@
              createinfo.imageFormat =surfaceformat.format;
              createinfo.surface = m_Surface;
              createinfo.imageColorSpace = surfaceformat.colorSpace;
-             createinfo.presentMode = presentation;
+             createinfo.presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
              createinfo.imageExtent = extent;
              createinfo.minImageCount = imageCount;
              createinfo.imageArrayLayers =1;

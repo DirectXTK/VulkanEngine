@@ -108,7 +108,7 @@ void InputSystem::Init(GLFWwindow* window){
 	glfwSetWindowSizeCallback(m_CurrentWindow,WindowResizeCallback);
 	glfwSetScrollCallback(m_CurrentWindow,ScrollCallback);
 	
-	glfwSetCursorPosCallback(m_CurrentWindow,MouseMoveCallback);
+	//glfwSetCursorPosCallback(m_CurrentWindow,MouseMoveCallback);
 
 	InitKeyboard();
 }

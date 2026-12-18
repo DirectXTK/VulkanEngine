@@ -497,23 +497,23 @@ void Application::Run(){
         app->m_LastFrameTime = Time::GetTimeMs();
         double start = Time::GetTimeNs();
    
-        UpdateGlobalTimers();
+        //UpdateGlobalTimers();
         app->m_Renderer->SetApplicationThreadFrameTime(app->m_DeltaTime);
 
        // if(app->m_Specs.AppDebugging)
            // app->m_PathFinderSystem->RenderGrid();
 
         if(app->m_Renderer->GetSwapChainState() == VK_SUCCESS){
+            app->m_LayerController.UpdateLayers(app->m_DeltaTime);
         
      //   app->m_PathFinderSystem->ResetGrid();
-        app->m_LayerController.UpdateLayers(app->m_DeltaTime);
 
 
         if(app->m_Render->GetReadyFrameCount() < MAX_FRAME_DRAWS){
-             app->m_Render->StartQueue(*Application::GetCurrentCamera());
-             
-             app->m_LayerController.RenderLayers(app->m_DeltaTime);
-             app->m_Render->StartGUIQueue();
+            app->m_Render->StartQueue(*Application::GetCurrentCamera());
+            
+            app->m_LayerController.RenderLayers(app->m_DeltaTime);
+            app->m_Render->StartGUIQueue();
            
             app->m_ParticleSystem.UpdateAndDraw(app->m_DeltaTime,true);
             app->m_LayerController.UpdateGUILayers();
