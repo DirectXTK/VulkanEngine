@@ -36,7 +36,7 @@ void ApplicationGUITestingLayer::OnRender(double deltaTime){
     if(m_PlayingGame){
         Render* render = Application::GetRender();
         GenerateAsteriods();
-
+        Core::Log("WDwad");
 
 
         render->DrawQuad(m_RocketShip.Position,{1.0f,1.0f,1.0f,1.0f},m_RocketShip.Size,0);
