@@ -58,7 +58,8 @@ void Application::LoadAllAssets(const std::string& path,const AssetType& typeToL
 void RunCommandLineInputTemp(Application* inapp,std::atomic<bool>& threadRunning){
     std::string input{};
     while(threadRunning.load()){
-
+        using namespace std::chrono_literals;
+        std::this_thread::sleep_for(30ms);
         input =Core::ReadInputFromConsole(threadRunning);
 
         ChechCommands(inapp,input);
@@ -320,7 +321,6 @@ void Application::Shutdown(){
     std::cout << "Shutting Down...\n";
 
     app->m_RendererThread->join();
-    delete app->m_Render;
 
     app->m_LayerController.DestroyLayers();
     app->m_Running = false;
@@ -472,17 +472,16 @@ void Application::Run(){
     GUIRenderer* gui = app->m_GUIRenderer;
     app->m_Running = true;
 
-    std::thread InputThread(RunCommandLineInputTemp,app,std::ref(ThreadRunning));
+   // std::thread InputThread(RunCommandLineInputTemp,app,std::ref(ThreadRunning));
     app->m_RendererThread = new std::thread(RendererLoop,app->m_Renderer,app->m_GUIRenderer,app->m_Render);
 
     //Init thread names
     app->m_ThreadNames[app->m_RendererThread->get_id()] = "RendererThread";
-    app->m_ThreadNames[InputThread.get_id()] = "InputThread";
+   // app->m_ThreadNames[InputThread.get_id()] = "InputThread";
     app->m_ThreadNames[std::this_thread::get_id()] = "MainThread";
 
     //temp
-    float updatePerSec{100};
-    double updateInterval{1000/updatePerSec};
+    double updateInterval{1/60};
 
     app->m_LastFrameTime = Time::GetTimeMs();
     while(!glfwWindowShouldClose(app->m_Window->GetHandle())&& app->m_Running){
@@ -499,7 +498,7 @@ void Application::Run(){
    
         //UpdateGlobalTimers();
         app->m_Renderer->SetApplicationThreadFrameTime(app->m_DeltaTime);
-
+        
        // if(app->m_Specs.AppDebugging)
            // app->m_PathFinderSystem->RenderGrid();
 
@@ -538,7 +537,8 @@ void Application::Run(){
         glfwPollEvents();
     
         double end = Time::GetTimeNs();
-        std::this_thread::sleep_for(std::chrono::nanoseconds(uint64_t((updateInterval*1000*1000)-(end-start))));
+        using namespace std::chrono_literals;
+        std::this_thread::sleep_for(10ms);
 
 
     }
@@ -547,7 +547,7 @@ void Application::Run(){
 
     ThreadRunning.store(false);
     app->m_Running = false;
-    InputThread.join();
+    //InputThread.join();
     
     tcsetattr(STDIN_FILENO,TCSANOW,&app->m_DefaultConsoleSett);
     Shutdown();
@@ -560,6 +560,7 @@ void Application::Run(){
 
         delete m_FontSystem;
         delete m_GUIRenderer;
+        delete m_Render;
         m_AssetManager.Shutdown();
         delete m_Renderer;
 

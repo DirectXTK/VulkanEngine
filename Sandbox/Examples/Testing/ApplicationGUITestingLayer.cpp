@@ -37,7 +37,6 @@ void ApplicationGUITestingLayer::OnRender(double deltaTime){
         Render* render = Application::GetRender();
         GenerateAsteriods();
 
-    Core::Log("Here",deltaTime);
 
 
         render->DrawQuad(m_RocketShip.Position,{1.0f,1.0f,1.0f,1.0f},m_RocketShip.Size,0);
@@ -148,7 +147,7 @@ void ApplicationGUITestingLayer::OnMouseEvent(MouseEvent& event){
         props.Alive = true;
         props.Size = {0.01f,0.01f};
         props.Pos= m_RocketShip.Position;
-        props.LifeTime = SEC(3);
+        props.LifeTime = SEC(Core::RandomUInt32(0,6));
         props.Velocity = {Core::RandomFloat(-0.1f,1.1f),Core::RandomFloat(-0.1f,0.1f)};
         props.Color = {1.0f,0.4f,0.2f,1.0f};
         particleSys.DrawParticle(props);

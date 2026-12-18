@@ -289,7 +289,8 @@ void AssetManager::LoadTexture(const std::string& filePath,const std::string& fi
 			LoadAssetPerma<Texture>(texture,AssetType::TEXTURE,fileName);
 }
 void AssetManager::LoadTextureAtlas(const std::string& filePath,const std::string& fileName){
-			auto it = m_Resources.find(fileName);
+	
+			auto it = m_Resources.find(Core::GetStringHash(fileName));
 			if(it != m_Resources.end()){
 				Texture* texture =(Texture*)it->second.Data;
 				if(it->second.GetType() != AssetType::TEXTUREATLAS){
@@ -315,6 +316,7 @@ void AssetManager::LoadTextureAtlas(const std::string& filePath,const std::strin
 }
 void AssetManager::LoadAnimation(const std::string& filePath,const std::string& fileName)
 {
+	return;
 	auto it = m_Resources.find(fileName);
 	if(it != m_Resources.end()){
 			return;
@@ -352,22 +354,25 @@ void AssetManager::LoadAnimation(const std::string& filePath,const std::string& 
 		LoadAssetPerma<Animator>(animator,AssetType::ANIMATION,fileName);
 }
 void AssetManager::Shutdown(){
+	#ifdef DEBUG
+		if(m_ShutDown)
+			return;
+		 m_ShutDown = true;
+	 #endif
 	for(uint32_t i=0 ; i < m_PermaAssets.size();i++){
 		auto it =m_Resources.find(m_PermaAssets[i]);
 		if(it != m_Resources.end())
 			m_Resources[m_PermaAssets[i]].FreePermaHandle();
 	}
 	for(auto it = m_Resources.begin();it != m_Resources.end();it++){
-	
 		#ifdef DEBUG
 				if(it->second.RefCount >0)
 					Core::Log("Resources isn't deleted.",it->second.RefCount ," ",(uint32_t)it->second.Type,"} ",it->second.AssetPath);
 		#endif
 		
 	}
-	#ifdef DEBUG
-	 m_ShutDown = true;
-	 #endif
+	Core::Log("Here",m_Resources.size());
+
 	m_Resources.clear();
 }
 AssetManager::~AssetManager(){

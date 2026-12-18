@@ -8,6 +8,7 @@
 #include "../Examples/Testing/DLLLoadingLayer.h"
 #include "../Examples/Testing/FontTestingLayer.h"
 #include "../Examples/Testing/ApplicationGUITestingLayer.h"
+
 int main() {
 
 	ApplicationSpecs specs{};

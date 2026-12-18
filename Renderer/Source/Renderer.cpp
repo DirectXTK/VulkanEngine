@@ -2151,6 +2151,11 @@ void Renderer::Shutdown(){
     m_ShutDown = true;
     vkDeviceWaitIdle(m_Device);
 
+    for(uint32_t d=0 ;d < MAX_FRAME_DRAWS;d++)
+    for(uint32_t i=0 ; i < m_TextureStorageBuffer[d].size();i++){
+        if(m_TextureStorageBuffer[d].at(i))
+             m_TextureStorageBuffer[d].at(i).GetData()->~Texture();
+    }
 
     //deleting all buffers.
     for(uint32_t i =0;i < m_VertexBufferGeometry.size();i++)
@@ -2183,9 +2188,8 @@ void Renderer::Shutdown(){
     delete m_ParticleStaggingBuffer;
 
     
+  
     m_FrameBuffers.clear();
-    
-    
     for(uint32_t i=0;i < m_DepthStencilAttachments.size();i++){
 
         delete m_DepthStencilAttachments[i];
@@ -2217,7 +2221,6 @@ void Renderer::Shutdown(){
     vkDestroyPipelineLayout(m_Device,m_PipelineLayout,nullptr);
     vkDestroyPipeline(m_Device,m_Pipeline,nullptr);
     vkDestroyPipeline(m_Device,m_ParticlePipeline,nullptr);
-
 
     vkFreeCommandBuffers(m_Device,m_GraphicsPool.GetCommandPool(),m_CommandBuffers.size(),m_CommandBuffers.data());
     vkDestroyCommandPool(m_Device,m_GraphicsPool.GetCommandPool(),nullptr);

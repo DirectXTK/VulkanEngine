@@ -50,6 +50,13 @@ public:
 	//for swapChain
 	Texture(Context context,VkFormat format,VkImage image,VkExtent2D extent);
 
+	Texture& operator=(const Texture& other){
+		Core::Log("PZIDE");
+	}
+
+	Texture& operator=(const Texture&& other){
+		Core::Log("PZIDE");
+	}
 
 	void TrasitionFormat(bool Write,VkImageLayout OldLayout, VkImageLayout NewLayout, VkCommandBuffer CommandBuffer);
 	void CopyFromBuffer(VkDevice device, Buffer* srcbuffer, VkCommandBuffer commandbuffer);
@@ -121,7 +128,10 @@ private:
 	VkImageAspectFlagBits m_AspectMask{};
 	uint32_t m_TextureIndex{};
 	TextureType m_TextureType{};
-
+	//Debug stuff
+	#ifdef DEBUG_TEXTURE
+	std::string m_TexturePath{"NONE"};
+	#endif
 
 };
 
