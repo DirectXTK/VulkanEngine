@@ -222,7 +222,7 @@ void AssetManager::LoadTexture(const std::string& filePath,const std::string& fi
 			LoadAssetPerma<Texture>(texture,AssetType::TEXTURE,fileName);
 }
 void AssetManager::LoadTextureAtlas(const std::string& filePath,const std::string& fileName){
-			auto it = m_Resources.find(fileName);
+			auto it = m_Resources.find(Core::GetStringHash(fileName));
 			if(it != m_Resources.end()){
 				Texture* texture =(Texture*)it->second.Data;
 				if(it->second.GetType() != AssetType::TEXTUREATLAS){
