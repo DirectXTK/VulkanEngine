@@ -184,7 +184,6 @@ bool Application::InitApplicationBackEnd(ApplicationSpecs specs){
     //m_AssetManager.LoadAllAssets("/users/jimy/Repos/VulkanEngine/EngineResources/",AssetType::TEXTURE);
     m_AssetManager.LoadAllAssets("/users/jimy/Repos/VulkanEngine/EngineResources/",AssetType::SHADER);
 
-     m_AssetManager.DebugStatistics(false);
      m_Renderer->InitializePipeline(500);
      
      m_FontSystem = new FontSystem();
@@ -472,12 +471,12 @@ void Application::Run(){
     GUIRenderer* gui = app->m_GUIRenderer;
     app->m_Running = true;
 
-   // std::thread InputThread(RunCommandLineInputTemp,app,std::ref(ThreadRunning));
+    std::thread InputThread(RunCommandLineInputTemp,app,std::ref(ThreadRunning));
     app->m_RendererThread = new std::thread(RendererLoop,app->m_Renderer,app->m_GUIRenderer,app->m_Render);
 
     //Init thread names
     app->m_ThreadNames[app->m_RendererThread->get_id()] = "RendererThread";
-   // app->m_ThreadNames[InputThread.get_id()] = "InputThread";
+    app->m_ThreadNames[InputThread.get_id()] = "InputThread";
     app->m_ThreadNames[std::this_thread::get_id()] = "MainThread";
 
     //temp
@@ -547,7 +546,7 @@ void Application::Run(){
 
     ThreadRunning.store(false);
     app->m_Running = false;
-    //InputThread.join();
+    InputThread.join();
     
     tcsetattr(STDIN_FILENO,TCSANOW,&app->m_DefaultConsoleSett);
     Shutdown();

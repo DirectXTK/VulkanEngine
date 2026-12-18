@@ -263,6 +263,7 @@ struct Double2 {
 };
 struct Float2 {
     Float2()=default;
+    Float2(float inx,float iny):x(inx),y(iny){ }
     Float2& operator+=(const Float2& rh) {
         x += rh.x;
         y += rh.y;
@@ -315,7 +316,6 @@ namespace std{
     };
 }
 struct Float3{
-
     union{
         struct{
         float r,g,b;

@@ -88,9 +88,6 @@ namespace Core{
                 return true;
             else if(extension == "geomS")
                 return true;
-            #ifdef DEBUG
-                Core::Log("Extension is incorrect, invalid or unsupported{",extension,"}");
-            #endif
             return false;
         }
 

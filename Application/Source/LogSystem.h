@@ -33,8 +33,8 @@ namespace Core{
 	template<typename... ARGS>
 	 void Log(ErrorType type, ARGS ...args) {
 		std::lock_guard<std::mutex> lock(LogMutex);
-
-		std::ofstream file("C:/Repos/Game/bin/windows/x86_64/Application/Log.txt", std::ios::app);
+		
+		std::ofstream file("VulkanEngineLog.txt", std::ios::app);
 		switch (type) {
 			case ErrorType::Info:{
 				file << "Info: ";

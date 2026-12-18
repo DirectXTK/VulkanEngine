@@ -1,0 +1,82 @@
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: ShuttingDown RendererThread
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Invalid command type help for command list
+Info: ShuttingDown RendererThread
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Invalid command type help for command list
+Info: ShuttingDown RendererThread
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: Copying old device 0 into new device 0
+Info: Copying old device 1 into new device 1
+Info: ShuttingDown RendererThread
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}
+Warning: Image was nullptr{~Texture()}
+Warning: DeviceMemory was nullptr{~Texture()}
+Warning: Sampler was nullptr{~Texture()}

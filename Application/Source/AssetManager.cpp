@@ -316,7 +316,6 @@ void AssetManager::LoadTextureAtlas(const std::string& filePath,const std::strin
 }
 void AssetManager::LoadAnimation(const std::string& filePath,const std::string& fileName)
 {
-	return;
 	auto it = m_Resources.find(fileName);
 	if(it != m_Resources.end()){
 			return;
@@ -371,7 +370,6 @@ void AssetManager::Shutdown(){
 		#endif
 		
 	}
-	Core::Log("Here",m_Resources.size());
 
 	m_Resources.clear();
 }

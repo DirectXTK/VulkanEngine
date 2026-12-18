@@ -1,8 +1,7 @@
 project "Application"
     kind "StaticLib"
     language "C++"
-    cppdialect "C++17"
-
+    cppdialect "C++20"
     targetdir("../bin".. outputdir.."/%{prj.name}")
     objdir("../bin-int".. outputdir.."/%{prj.name}")
 
@@ -29,7 +28,7 @@ project "Application"
         vulkanSDK.."/Lib/",
     }
 
-    links{
+    links{  
       "vulkan",
       "glfw3",
       "freetype" ,"z","png16",

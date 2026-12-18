@@ -50,13 +50,6 @@ public:
 	//for swapChain
 	Texture(Context context,VkFormat format,VkImage image,VkExtent2D extent);
 
-	Texture& operator=(const Texture& other){
-		Core::Log("PZIDE");
-	}
-
-	Texture& operator=(const Texture&& other){
-		Core::Log("PZIDE");
-	}
 
 	void TrasitionFormat(bool Write,VkImageLayout OldLayout, VkImageLayout NewLayout, VkCommandBuffer CommandBuffer);
 	void CopyFromBuffer(VkDevice device, Buffer* srcbuffer, VkCommandBuffer commandbuffer);
