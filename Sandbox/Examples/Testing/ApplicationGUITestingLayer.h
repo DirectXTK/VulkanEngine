@@ -21,6 +21,7 @@ class ApplicationGUITestingLayer: public Layer{
         void OnMouseEvent(MouseEvent& event);
         void GenerateAsteriods();
 
+        Asset<Texture> m_GeneratedTexture{};
         bool m_PlayingGame{false};
         float m_Alpha{1.0f};
         UnitStarShip m_RocketShip{};

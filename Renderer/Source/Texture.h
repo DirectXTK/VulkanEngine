@@ -53,6 +53,7 @@ public:
 
 	void TrasitionFormat(bool Write,VkImageLayout OldLayout, VkImageLayout NewLayout, VkCommandBuffer CommandBuffer);
 	void CopyFromBuffer(VkDevice device, Buffer* srcbuffer, VkCommandBuffer commandbuffer);
+	void CopyFromBuffer(Context context, void* data,uint64_t dataSize, VkCommandBuffer commandbuffer);
 
 	VkImageView GetImageView() { return m_ImageView; }
 	VkImage GetImage() { return m_Image; }
@@ -98,7 +99,6 @@ private:
 	void CreateTextureAtlasAndParent(const std::string& MetaData,uint64_t Width,uint64_t Height);
 
 
-	void CopyDataFromBuffer(VkCommandBuffer CommandBuffer, VkBuffer BufferSrc, VkImage ImageDst);
 
 	
 	//Atlas data

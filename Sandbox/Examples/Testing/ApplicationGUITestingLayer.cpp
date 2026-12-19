@@ -27,7 +27,21 @@ void ApplicationGUITestingLayer::OnDestroy(){
 
 }
 void ApplicationGUITestingLayer::OnCreate(){
+    return;
+    uint32_t pixels{0xFFFFFFFF};
+    uint32_t width{1},height{1};
 
+
+
+    Texture* texture{};
+    TextureCreateInfo createInfo{};
+    createInfo.Width = width;
+    createInfo.Height = height;
+    createInfo.Pixels = &pixels;
+
+    texture = new Texture(Application::GetRenderer()->GetContext(),createInfo,TextureType::Texture);
+    //texture->CopyFromBuffer(Application::GetRenderer()->GetContext(),&pixels,width*height*sizeof(uint32_t),Application::GetRenderer()->GetContext()->TransferCommandBuffer);
+   m_GeneratedTexture =  Application::GetAssetManager()->LoadAsset<Texture>(texture,AssetType::TEXTURE,"MAP");
 }
 void ApplicationGUITestingLayer::GenerateAsteriods(){
 
@@ -65,6 +79,7 @@ void CheckIfTextIsEntered(char* buffer,uint64_t bufferSize,std::string& stream){
 }
 void ApplicationGUITestingLayer::OnGUI(){
     GUIRenderer& gui = *Application::GetGUIRenderer();
+
     if(m_PlayingGame)
         return;
     static char buffer[100]{"SEXYS"};
@@ -111,6 +126,7 @@ void ApplicationGUITestingLayer::OnGUI(){
     gui.EndPanel();
 
     gui.EndPanel();
+   // gui.Quad({0.0f,0.0f},{0.1f,0.1f},{1.0f,1.0f,1.0f,1.0f},m_GeneratedTexture.GetID());
 
 
     Application::GetRender()->SetFont(Asset<Font>(),0,{0.0f,0.0f,0.0f,1.0f});

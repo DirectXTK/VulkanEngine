@@ -228,7 +228,6 @@ private:
     std::vector<VkSemaphore> m_RenderFinishedS{};
     std::vector<VkFence> m_DrawFences{};
     //Buffers
-
     //Indices are for quad 0 1 2 2 3 0
     Buffer* m_IndexBuffersQuad{};
     //Indices are normal 1 2 3 4... etc.

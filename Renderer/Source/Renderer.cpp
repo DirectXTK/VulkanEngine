@@ -19,6 +19,7 @@
 
 Renderer::Renderer(RendererDesc desc, GLFWwindow* window, InputSystem* inputsystem,AssetManager* assetManager) {
     
+
     m_RendererDesc = desc;
     m_RendererDesc.Viewport.minDepth = 1.0f;
     m_RendererDesc.Viewport.maxDepth = 0.0f;
@@ -74,6 +75,9 @@ Renderer::Renderer(RendererDesc desc, GLFWwindow* window, InputSystem* inputsyst
     CreateCommandBuffers();
     context->CommandPool =m_GraphicsPool.GetCommandPool();
     m_Context->CommandPool = m_GraphicsPool.GetCommandPool();
+    m_Context->TransferCommandBuffer =CommandBuffer::StartSingleUseCommandBuffer(m_Context,m_Context->CommandPool);
+
+
 
     uint32_t* Pixels = new uint32_t[1];
 
@@ -84,7 +88,7 @@ Renderer::Renderer(RendererDesc desc, GLFWwindow* window, InputSystem* inputsyst
     whiteTextureCreateInfo.Pixels = Pixels;
     whiteTextureCreateInfo.Format = VK_FORMAT_R8G8B8A8_UNORM;
     whiteTextureCreateInfo.ImageUsageFlags = VK_IMAGE_USAGE_SAMPLED_BIT;
-
+    
     m_BlankWhiteTexture = new Texture(context, whiteTextureCreateInfo,TextureType::Texture);
     delete[] Pixels;
     
@@ -108,14 +112,14 @@ Renderer::Renderer(RendererDesc desc, GLFWwindow* window, InputSystem* inputsyst
 
     m_ColorAttachments.resize(MAX_FRAME_DRAWS);
     m_DepthStencilAttachments.resize(MAX_FRAME_DRAWS);
-    VkCommandBuffer singleCommandBuffer = CommandBuffer::StartSingleUseCommandBuffer(m_Context,m_GraphicsPool.GetCommandPool());
+
+    
             for(uint32_t i =0;i < m_ColorAttachments.size();i++){
                 delete m_ColorAttachments[i];
-
                 m_ColorAttachments[i] = new Texture(m_Context,colorAttachTextureInfo,TextureType::Custom);
-                m_ColorAttachments[i]->TrasitionFormat(true,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,singleCommandBuffer);
+                m_ColorAttachments[i]->TrasitionFormat(true,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,m_Context->TransferCommandBuffer);
             }
-    CommandBuffer::EndSingleUseCommandBuffer(m_Context,m_GraphicsPool.GetCommandPool(),singleCommandBuffer);
+
     //change creat info for depth buffer
     colorAttachTextureInfo.ImageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
     colorAttachTextureInfo.ImageUsageFlags = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
@@ -217,7 +221,7 @@ Renderer::Renderer(RendererDesc desc, GLFWwindow* window, InputSystem* inputsyst
  
 
    
-    context->CommandPool = m_GraphicsPool.GetCommandPool();
+
     //Init CameraUniformBuffer and descriptors.
     m_UniformCameraData.GeometryCamera = glm::identity<glm::mat4>();
     m_UniformCameraData.GUICamera = glm::identity<glm::mat4>();
@@ -229,13 +233,27 @@ Renderer::Renderer(RendererDesc desc, GLFWwindow* window, InputSystem* inputsyst
     }
 
     //Make swapchain image layout present
-    VkCommandBuffer commandBuffer =CommandBuffer::StartSingleUseCommandBuffer(m_Context,m_Context->CommandPool);
+   // VkCommandBuffer commandBuffer =CommandBuffer::StartSingleUseCommandBuffer(m_Context,m_Context->CommandPool);
     for(uint32_t i=0;i < m_SwapChain->GetSwapChainImageCount();i++){
-        m_SwapChain->GetSwapChainImage(i)->TrasitionFormat(false,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,commandBuffer);
+        m_SwapChain->GetSwapChainImage(i)->TrasitionFormat(false,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,m_Context->TransferCommandBuffer);
     }
-    CommandBuffer::EndSingleUseCommandBuffer(m_Context,m_Context->CommandPool,commandBuffer);
+    //CommandBuffer::EndSingleUseCommandBuffer(m_Context,m_Context->CommandPool,commandBuffer);
 
- }
+
+    CommandBuffer::EndSingleUseCommandBuffer(m_Context,m_Context->CommandPool,m_Context->TransferCommandBuffer);
+
+    for(uint32_t i=0 ;i < m_TempBuffers[m_CurrentFrame].size();i++){
+        delete m_TempBuffers[m_CurrentFrame].at(i);
+    }
+
+
+    m_Context->TransferCommandBuffer = m_TransferCommandBuffers[m_CurrentFrame];
+    VkCommandBufferBeginInfo bufferBeginInfo{};
+    bufferBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    vkResetCommandBuffer(m_Context->TransferCommandBuffer, VK_COMMAND_BUFFER_RESET_RELEASE_RESOURCES_BIT);
+    vkBeginCommandBuffer(m_Context->TransferCommandBuffer,&bufferBeginInfo);
+
+}
     void Renderer::OnWindowResize(uint32_t width,uint32_t height){
         m_ResizeWindow=true;
         m_NewWindowSize ={(float)width,(float)height};
@@ -660,7 +678,7 @@ void Renderer::DrawVertices(Vertex* vertices,uint32_t vertexCount,GUUID textureI
         m_CurrentCommandBuffer = m_CommandBuffers[m_CurrentFrame];
         m_Context->TransferCommandBuffer = m_TransferCommandBuffers[m_CurrentFrame];
         m_Context->CurrentCommandBuffer = m_CurrentCommandBuffer;
-        m_Context->m_TempBuffers = &m_TempBuffers[m_CurrentFrame];
+        m_Context->TempBuffer = m_TempBuffers[m_CurrentFrame];
         
         if(m_ResizeWindow){
             ResizeWindow();
@@ -698,7 +716,7 @@ void Renderer::DrawVertices(Vertex* vertices,uint32_t vertexCount,GUUID textureI
            Core::Log(ErrorType::Error,"Failed to acquire image ",(int)m_AcquireImageResult);
             return;
        }
-
+       //FIX ERROS IN THE END.
 
         m_DescriptorSetCamera[m_CurrentFrame].WriteTo(0,1,*m_UniformBuffer[m_CurrentFrame]->GetBuffer(),sizeof(UniformCameraBufferData));
 
@@ -1012,6 +1030,7 @@ void Renderer::SubmitDrawParticleCommands(){
             RenderPassBeginInfo.clearValueCount = 3;
             RenderPassBeginInfo.framebuffer = m_FrameBuffers[m_CurrentFrame].GetFrameBuffer(0);
 
+
             vkCmdBeginRenderPass(m_CurrentCommandBuffer, &RenderPassBeginInfo, VK_SUBPASS_CONTENTS_INLINE);
         
          
@@ -1019,14 +1038,19 @@ void Renderer::SubmitDrawParticleCommands(){
 
             vkCmdEndRenderPass(m_CurrentCommandBuffer);
             StopRecordingCommands();
+           
 
 
+
+           // vkResetCommandBuffer(prev, VK_COMMAND_BUFFER_RESET_RELEASE_RESOURCES_BIT);
+            
+            
 
             VkSwapchainKHR swapchain = m_SwapChain->GetSwapChain();
 
             VkPipelineStageFlags waitstages[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
 
-            VkCommandBuffer commandsbuffers[] = { m_CommandBuffers[m_CurrentFrame] ,m_TransferCommandBuffers[m_CurrentFrame]};
+            VkCommandBuffer commandsbuffers[] = { m_TransferCommandBuffers[m_CurrentFrame],m_CommandBuffers[m_CurrentFrame] };
 
 
             VkSubmitInfo submitinfo{};
@@ -1069,10 +1093,18 @@ void Renderer::SubmitDrawParticleCommands(){
               m_VertexPointerQuad =0;
 
 
-
-
-
+              for(uint32_t i=0 ;i < m_TempBuffers[m_CurrentFrame].size();i++){
+                  delete m_TempBuffers[m_CurrentFrame].at(i);
+                }
+                m_TempBuffers[m_CurrentFrame].clear();
             m_CurrentFrame = (m_CurrentFrame + 1) % MAX_FRAME_DRAWS;
+
+
+    
+    
+
+
+
             m_GUIRendering = false;
 
             m_CurrentCameraDescriptorSetOffset =0;
@@ -1094,15 +1126,7 @@ void Renderer::SubmitDrawParticleCommands(){
             m_InstanceOffset=0;
             m_CurrentInstanceVertexIndex = 0;
 
-            //delete the next upcoming rendered frame temps buffs
-            if(vkGetFenceStatus(m_Device,m_DrawFences[m_CurrentFrame]) == VK_FALSE){
-            auto temp = m_TempBuffers[m_CurrentFrame];
-           for(uint32_t i=0;i < m_TempBuffers[m_CurrentFrame].size();i++){
-               delete temp[i];
-            }
-            m_TempBuffers[m_CurrentFrame].clear();
-             }
-
+            
             
              m_FrameInFlight--;
         }
@@ -1858,13 +1882,23 @@ void Renderer::StartRecordingCommands()
     vkBeginCommandBuffer(m_CurrentCommandBuffer, &bufferbegininfo);
     vkCmdBindPipeline(m_CurrentCommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline);
 
-    vkResetCommandBuffer(m_Context->TransferCommandBuffer, VK_COMMAND_BUFFER_RESET_RELEASE_RESOURCES_BIT);
-    vkBeginCommandBuffer(m_Context->TransferCommandBuffer,&bufferbegininfo);
+
 }
 
 void Renderer::StopRecordingCommands()
 {
-    vkEndCommandBuffer(m_Context->TransferCommandBuffer);
+    VkCommandBuffer prevBuffer = m_Context->TransferCommandBuffer;
+    VkCommandBufferBeginInfo bufferBeginInfo{};
+    bufferBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    while(vkGetFenceStatus(m_Device,m_DrawFences[(m_CurrentFrame + 1) % MAX_FRAME_DRAWS]) == VK_TRUE){
+
+
+    }
+    vkBeginCommandBuffer(m_TransferCommandBuffers[(m_CurrentFrame + 1) % MAX_FRAME_DRAWS],&bufferBeginInfo);
+    m_Context->TempBuffer = m_TempBuffers[(m_CurrentFrame + 1) % MAX_FRAME_DRAWS];
+    m_Context->TransferCommandBuffer = m_TransferCommandBuffers[(m_CurrentFrame + 1) % MAX_FRAME_DRAWS];
+
+    vkEndCommandBuffer(prevBuffer);
     
     vkEndCommandBuffer(m_CurrentCommandBuffer);
     m_DrawCommandsGeometry.resize(0);
@@ -2150,6 +2184,13 @@ void Renderer::Shutdown(){
     }
     m_ShutDown = true;
     vkDeviceWaitIdle(m_Device);
+
+    for(uint32_t d=0 ; d < MAX_FRAME_DRAWS;d++){
+        for(uint32_t i=0 ;i < m_TempBuffers[d].size();i++){
+            delete m_TempBuffers[d].at(i);
+            m_TempBuffers[d].clear();
+        }
+    }
 
     for(uint32_t d=0 ;d < MAX_FRAME_DRAWS;d++)
     for(uint32_t i=0 ; i < m_TextureStorageBuffer[d].size();i++){

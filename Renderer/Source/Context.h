@@ -10,7 +10,7 @@ struct ContextData
 	VkQueue GraphicsQueue{};
 	VkCommandPool CommandPool{};
 	
-	std::vector<Buffer*>* m_TempBuffers;
+	std::vector<Buffer*> TempBuffer{};
 
 	VkCommandBuffer CurrentCommandBuffer{};
 	VkCommandBuffer TransferCommandBuffer{};

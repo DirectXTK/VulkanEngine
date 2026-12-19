@@ -202,7 +202,35 @@ void Texture::TrasitionFormat(bool Write,VkImageLayout OldLayout, VkImageLayout 
 	m_Layout = NewLayout;	
 
 }
+void Texture::CopyFromBuffer(Context context, void* data,uint64_t dataSize, VkCommandBuffer commandbuffer){
+	VkBufferImageCopy region{  };
+	region.bufferOffset = 0;
+	region.bufferImageHeight = 0;
+	region.bufferRowLength = 0;
 
+	region.imageExtent.width = m_Width;
+	region.imageExtent.height =m_Height;
+	region.imageExtent.depth = 1;
+
+	region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+	region.imageSubresource.mipLevel = 0;
+	region.imageSubresource.layerCount = 1;
+	region.imageSubresource.baseArrayLayer = 0;
+
+	BufferDesc desc{};
+	desc.Device = context->Device;
+	desc.SizeBytes = dataSize;
+	desc.Usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+	desc.Physdevice = context->PDevice;
+	desc.Memoryflags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
+	Buffer* buffer = new Buffer(desc);
+	context->TempBuffer.push_back(buffer);
+	buffer->UploadToBuffer(context->Device,data,dataSize);
+
+	vkCmdCopyBufferToImage(commandbuffer, *buffer->GetBuffer(), m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
+
+
+}
 void Texture::CopyFromBuffer(VkDevice device, Buffer* srcbuffer, VkCommandBuffer commandbuffer)
 {
 	VkBufferImageCopy region{  };
@@ -359,24 +387,22 @@ void Texture::CreateTexture(VkFormat format,VkSharingMode shareMode,VkImageTilin
 
 
 	if(initData||m_TextureType == TextureType::Texture){
-		Buffer stagging(bufferdesc);
-	CreateImageAndView(format,shareMode,imageTilling,VK_IMAGE_USAGE_TRANSFER_DST_BIT|usageFlags, memoryPropertyFlags,initLayout,aspectFlagBits);
+		Buffer* stagging= new Buffer(bufferdesc);
+		m_Context->TempBuffer.push_back(stagging);
+		CreateImageAndView(format,shareMode,imageTilling,VK_IMAGE_USAGE_TRANSFER_DST_BIT|usageFlags, memoryPropertyFlags,initLayout,aspectFlagBits);
 
-	stagging.UploadToBuffer(m_Context->Device, initData, texturesize);
+	stagging->UploadToBuffer(m_Context->Device, initData, texturesize);
 
 	//Create texture and view
 
 
-	VkCommandBuffer TempCommandBuffer = CommandBuffer::StartSingleUseCommandBuffer(m_Context, m_Context->CommandPool);
-
-	TrasitionFormat(true,VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, TempCommandBuffer);
+	TrasitionFormat(true,VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_Context->TransferCommandBuffer);
 
 
-	CopyDataFromBuffer(TempCommandBuffer, *stagging.GetBuffer(), m_Image);
+	CopyFromBuffer(m_Context->Device, stagging,m_Context->TransferCommandBuffer);
 
-	TrasitionFormat(false,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, finalLayout, TempCommandBuffer);
+	TrasitionFormat(false,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, finalLayout, m_Context->TransferCommandBuffer);
 
-	CommandBuffer::EndSingleUseCommandBuffer(m_Context, m_Context->CommandPool, TempCommandBuffer);
 	}
 	else{
 		CreateImageAndView(format,shareMode,imageTilling,usageFlags, memoryPropertyFlags,initLayout,aspectFlagBits);
@@ -444,29 +470,6 @@ void Texture::CreateTextureAtlas(uint32_t WidthOfOneTexture, uint32_t HeightOfOn
 	Core::Log(ErrorType::Error, "Replace function");
 
 
-}
-
-
-
-void Texture::CopyDataFromBuffer(VkCommandBuffer CommandBuffer,VkBuffer BufferSrc,VkImage ImageDst)
-{
-	VkBufferImageCopy region{  };
-	region.bufferOffset = 0;
-	region.bufferRowLength = 0;
-	region.bufferImageHeight =0;
-
-	region.imageExtent.width = m_Width;
-	region.imageExtent.height = m_Height;
-	region.imageExtent.depth = 1;
-	region.imageOffset = { 0,0,0 };
-
-	region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-	region.imageSubresource.baseArrayLayer = 0;
-	region.imageSubresource.layerCount = 1;
-	region.imageSubresource.mipLevel = 0;
-
-
-	vkCmdCopyBufferToImage(CommandBuffer, BufferSrc, ImageDst, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
 }
 
  TextureAtlasData* Texture::CreateTextureAtlasData(const std::string& MetaDataPath) {
