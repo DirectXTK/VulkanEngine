@@ -41,6 +41,10 @@
 #include <cstring>
 #include <atomic>
 #include <mutex>
+#include <type_traits>
+#include <string_view>
+#include <utility>
+#include <array>
 
 #include "RandomGenerator.h"
 #include "AppTime.h"
@@ -50,7 +54,8 @@
 
 #include "LinuxSpecificCode.h"
 
-
+//the current depth of function call stack the first one should be 0
+#define CORE_PROFILE_FILE(x) Core::ScopedTimerToFile PreProcessorScopedTimerCoreProfileFILE(__func__,x);
 #ifdef DEBUG
     #define WORKINGDIR ../../../../../
 #endif
@@ -82,15 +87,17 @@ enum class Format{NULLFORMAT,INT16,INT32,INT64,UINT16,UINT32,UINT64,FLOAT,DOUBLE
 
 struct GUUID {
     uint64_t ID{};
+
+     constexpr GUUID(uint64_t v)
+        : ID(v) {}
+
     GUUID() {
         ID = Core::RandomUInt64(1, std::numeric_limits<uint64_t>().max());
     }
     GUUID(int a) {
         ID = a;
     }
-    GUUID(uint64_t a) {
-        ID = a;
-    }
+   
     GUUID(int64_t a) {
         ID = a;
     }
@@ -142,6 +149,16 @@ namespace Core {
         private:
         uint64_t m_Start{};
     };
+    class ScopedTimerToFile{
+        public:
+        ScopedTimerToFile(const std::string& str = "",uint16_t functionDepth=0);
+        ~ScopedTimerToFile();
+
+        private:
+            std::chrono::_V2::system_clock::time_point m_Start{};
+            std::string m_FunctionName{};
+            uint16_t m_FunctionDepth{};
+    };
     class Timer{
         public:
             void Start();
@@ -149,7 +166,65 @@ namespace Core {
         private:
         uint64_t m_Start{};
     };
-    GUUID GetStringHash(const std::string& Path);
+    constexpr std::string_view GetCurrentPlatformExtension(std::string_view extension){
+        #ifdef LINUX
+            return extension;
+        #else
+        constexpr std::array<std::pair<std::string_view,std::string_view>,1> map{{
+            {"so","lib"},
+
+        }};
+        for(uint32_t i=0 ;i < map.size();i++){
+            if(map[i].first == extension)
+                return map[i].second;
+        }
+
+        #endif
+        return extension; 
+    }
+    //returns path with corrected extensions according to which plaftorm is defined
+    template <std::size_t N>
+     constexpr auto GetCurrentPlaformPathChange( const char (&path)[N]){
+            std::array<char, N + 30> result{};
+            uint32_t dotLocation{};
+
+            for (std::size_t i = 0; i < N - 1; ++i) {
+                if (path[i] == '.')
+                    dotLocation = i;
+            }
+        
+            std::string_view suffix = GetCurrentPlatformExtension(std::string_view(path+dotLocation+1,N-dotLocation-2));
+            for(uint32_t i=0 ;i < N-(N-dotLocation-2)-1;i++){
+                result[i] = path[i];
+            }
+            for(uint32_t i=0 ;i < suffix.size();i++){
+                    result[N-(N-dotLocation-2)+i-1] = suffix[i];
+            }
+        
+            return result;
+    }
+
+
+    #ifdef DEBUG
+    const std::string& GetStringPathFromGUUID(GUUID id);
+     GUUID GetStringHash(std::string_view Path);
+    #else
+        constexpr GUUID GetStringHash(std::string_view Path) {
+        uint64_t hash = 14695981039346656037ull;
+
+        for (char c : Path)
+        {
+          hash ^= static_cast<unsigned char>(c);
+         hash *= 1099511628211ull;
+        }
+
+      
+        return  GUUID(hash);
+        }
+    #endif
+
+    const std::string GenerateFontFullName(uint32_t charSize,const std::string& name);
+
     std::string GetFileExtension(const std::string& File);
 
     enum class Operations{NONE,ADD,SUBTRACT,MULTI,DIVIDE};
@@ -188,6 +263,7 @@ struct Double2 {
 };
 struct Float2 {
     Float2()=default;
+    Float2(float inx,float iny):x(inx),y(iny){ }
     Float2& operator+=(const Float2& rh) {
         x += rh.x;
         y += rh.y;
@@ -240,7 +316,6 @@ namespace std{
     };
 }
 struct Float3{
-
     union{
         struct{
         float r,g,b;

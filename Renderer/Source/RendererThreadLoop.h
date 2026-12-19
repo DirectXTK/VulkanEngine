@@ -7,8 +7,10 @@ void RendererLoop(Renderer* renderer,GUIRenderer* gui,Render* render){
         Core::Log(ErrorType::FatalError,"Renderer not initialized is nullptr (RendererLoop())");
     }
     double timePassed{};
-    double updateInterval{100.f};
+    double updateInterval{1/60};
     while(!renderer->IsShuttingDown()){
+        using namespace std::chrono_literals;
+
         if(render->GetReadyFrameCount() >0){
 
             double start = Time::GetTimeNs();
@@ -20,15 +22,17 @@ void RendererLoop(Renderer* renderer,GUIRenderer* gui,Render* render){
             renderer->EndFrame();
 
 
+            
+            if(timePassed <= updateInterval){
+
+               // renderer->SetRendererThreadFrameTime((float)deltaTime);
+               timePassed = 0;
+            }
+            std::this_thread::sleep_for(10ms);
             double deltaTime = (Time::GetTimeNs()-start)/1000000.f;
             timePassed+=deltaTime;
             Application::SetRendererThreadFrameTime(deltaTime);
-            if(timePassed >= updateInterval){
-
-                renderer->SetRendererThreadFrameTime((float)deltaTime);
-                timePassed = 0;
-            }
-        }       
+        }  
     }
     Core::Log("ShuttingDown RendererThread");
 

@@ -121,7 +121,10 @@ private:
 	VkImageAspectFlagBits m_AspectMask{};
 	uint32_t m_TextureIndex{};
 	TextureType m_TextureType{};
-
+	//Debug stuff
+	#ifdef DEBUG_TEXTURE
+	std::string m_TexturePath{"NONE"};
+	#endif
 
 };
 

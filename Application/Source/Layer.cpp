@@ -7,12 +7,16 @@ Layer::Layer(std::string Name): m_LayerName(Name)
 
 void LayerController::RenderLayers(double deltaTime){
 	for(uint64_t i=m_Layers.size();i > 0;i--){
+		if(m_Layers[i-1]->m_IsPaused)
+			continue;
 		m_Layers[i-1]->OnRender(deltaTime);
 	}
 }
 void LayerController::UpdateLayers(double deltatime)
 {
 	for (size_t i = m_Layers.size(); i > 0; i--) {
+		if(m_Layers[i-1]->m_IsPaused)
+			continue;
 		m_Layers[i-1]->OnUpdate((float)deltatime);
 	}
 }
@@ -20,14 +24,43 @@ void LayerController::UpdateLayers(double deltatime)
 void LayerController::UpdateGUILayers()
 {
 	for (size_t i = m_Layers.size(); i > 0; i--) {
+		if(m_Layers[i-1]->m_IsPaused)
+			continue;
 		m_Layers[i-1]->OnGUI();
 	}
 }
-void LayerController::OnEvent(Event& event){
+void LayerController::OnPauseEvent(PauseEvent& event){
 
+	for(uint32_t i=0 ;i <m_Layers.size();i++){
+		if(event.m_AllEvents){
+			if(event.m_PausedLayer != m_Layers[i]){
+				if(m_Layers[i]->m_IsPaused == true)
+				 	m_Layers[i]->m_IsPaused = false;
+				else
+				 	m_Layers[i]->m_IsPaused = true;
+			}
+			
+		}else{
+			if(event.m_PausedLayer == m_Layers[i]){
+				if(m_Layers[i]->m_IsPaused == true)
+				 	m_Layers[i]->m_IsPaused = false;
+				else
+				 	m_Layers[i]->m_IsPaused = true;
+				break;
+			}
+			
+		}
+	}
+}
+void LayerController::OnEvent(Event& event){
+	if(event.GetEventType() == EventType::PAUSE)
+		OnPauseEvent((PauseEvent&)event);
 	for(size_t i =m_Layers.size();i > 0;i--){
+		if(m_Layers[i-1]->m_IsPaused)
+			continue;
 		if(event.GetEventType() == EventType::EXPENDED)
 			return;
+		
 		m_Layers[i-1]->OnEvent(event);
 	}
 }

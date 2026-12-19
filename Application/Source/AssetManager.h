@@ -1,7 +1,7 @@
 #pragma once
 #include "AppCore.h"
 
-enum class AssetType{NONE,TEXTURE,TEXTUREATLAS,TEXTUREMETADATA,SHADER,AI,ANIMATION,FONT,NUMOFASSETTYPES,ASSETTYPECOUNT};
+enum class AssetType{NONE,TEXTURE,TEXTUREATLAS,TEXTUREMETADATA,SHADER,AI,ANIMATION,FONT,DLL=8,NUMOFASSETTYPES,ASSETTYPECOUNT};
 class Texture;
 class Application;
 class AssetManager;
@@ -82,6 +82,8 @@ public:
 			if(!m_Data)Core::Log(ErrorType::Error,"m_Data was nullptr Asset::GetData()"); 
 		#endif
 		return (T*)m_Data->Data;}
+	//Unloads asset be careful if asset was loaded manually and it's shared asset it can cause bugs.
+	void UnloadAsset();
     AssetType GetType(){return m_Data->Type;}
 	uint32_t GetRefCount(){return m_Data->RefCount;}
 	GUUID GetID(){return m_Data->ID;}
@@ -102,8 +104,8 @@ private:
     void CreateAsset(GUUID id,void* resource,const AssetType& type,AssetManager* manager){
 
     
-         m_Data->Data = resource;
-		   m_Data->Manager = manager;
+        m_Data->Data = resource;
+		m_Data->Manager = manager;
         m_Data->Type= type;
 		m_Data->ID = id;
         //*m_RefCount+=1;
@@ -134,6 +136,7 @@ class AssetManager
 public:
 	void Init(Application* app);
 
+	//Loads assets permanently.
 	void LoadAllAssets(std::string FolderPath, AssetType TypesToLoad);
 	template<typename T>
 	Asset<T> LoadAsset(void* Resource, AssetType type,std::string Name){
@@ -148,6 +151,23 @@ public:
 		#endif
 		 m_ResourceCount[type]++;
          return Asset<T>(&m_Resources[ID]);
+	}
+	template<typename T>
+	Asset<T> LoadAsset(const std::string& assetPath,const std::string& customName = ""){
+		std::string Name{};
+		if(customName.empty()){
+			Name = Core::GetFileName(assetPath);
+		}else{
+			Name = customName;
+		}
+		GUUID ID = Core::GetStringHash(Name);
+	 	auto Index = m_Resources.find(ID);
+        if(Index != m_Resources.end()){
+            return Asset<T>(&Index->second);
+		}else{
+			LoadAssetFromPath(assetPath,Name);
+         	return Asset<T>(&m_Resources[ID]);			
+		}
 	}
 	template<typename T>
 	Asset<T> LoadAssetPerma(void* Resource, AssetType type,std::string Name){
@@ -182,18 +202,27 @@ public:
 	uint64_t GetAssetCount(AssetType type) { return m_ResourceCount[type];}
 	uint64_t GetAssetCount() { return m_Resources.size();}
 
-	void UnloadAsset(GUUID handle,AssetType type){
-
+	void UnloadAsset(GUUID handle){
 		auto Index = m_Resources.find(handle);
 		if(Index != m_Resources.end()){
+			m_ResourceCount[Index->second.Type]--;
+			Index->second.FreePermaHandle();
 			m_Resources.erase(Index);
-
-			m_ResourceCount[type]--;
+			return;	
 		}
+		#ifdef DEBUG
+			Core::Log(ErrorType::Warning,"AssetManager::UnloadAsset(GUUID) tried to unload already unloaded asset ID{",handle.ID,"}");
+		#endif
 	}
 	bool HasAsset(GUUID Handle) {
 		if (m_Resources.find(Handle) == m_Resources.end()) {
 			
+			return false;
+		}
+		return true;
+	}
+	 bool HasAsset(const std::string& str) {
+		if (m_Resources.find(Core::GetStringHash(str)) == m_Resources.end()) {
 			return false;
 		}
 		return true;
@@ -203,7 +232,9 @@ public:
 	Asset<T> GetAsset(GUUID Handle) {
 		auto Index = m_Resources.find(Handle);
 		if (Index== m_Resources.end()) {
-			Core::Log(ErrorType::Warning, "Resources wasn't found (ID", Handle.ID,")");
+			#ifdef DEBUG
+				Core::Log(ErrorType::Error, "Resources wasn't found (ID", Handle.ID,") Name:",Core::GetStringPathFromGUUID(Handle));
+			#endif
 			
 			return Asset<T>();
 		}
@@ -214,13 +245,15 @@ public:
 		GUUID id = Core::GetStringHash(strHandle);
 		auto Index = m_Resources.find(id);
 		if (Index == m_Resources.end()) {
-			Core::Log(ErrorType::Warning, "Resources wasn't found (ID", id.ID,")");
-			
+			#ifdef DEBUG
+				Core::Log(ErrorType::Error, "Resources wasn't found (ID", id.ID,") Name:",strHandle);
+			#endif
 			return Asset<T>();
 		}
 		return Asset<T>(&Index->second);
 	}
 
+	
 	AssetType GetAssetType(GUUID id){
 		if (m_Resources.find(id) == m_Resources.end()) {
 			Core::Log(ErrorType::Warning, "Resources wasn't found (ID", id.ID,")");
@@ -246,6 +279,13 @@ private:
 	void LoadTexture(const std::string& filePath,const std::string& fileName);
 	void LoadTextureAtlas(const std::string& filePath,const std::string& fileName);
 	void LoadShader(const std::string& filePath,const std::string& fileName);
+	void LoadDLL(const std::string& filePath,const std::string& fileName);
+
+	//Loads asset from path and determines its type
+	void LoadAssetFromPath(const std::string& path,const std::string& assetName);
+
+	std::string GetFileNameString(const std::string& folderPath,const std::string& currentFile,const std::string& extension);
+
 
 	std::unordered_map<GUUID, AssetHandle> m_Resources{};
 	std::vector<GUUID> m_PermaAssets{};
@@ -257,4 +297,10 @@ private:
 
 	Application* m_APP{};
 };
+
+template<typename T>
+void Asset<T>::UnloadAsset(){
+	m_Data->FreePermaHandle();
+}
+
 

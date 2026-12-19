@@ -20,7 +20,7 @@ struct DrawTextData{
     GUUID id{0};
     int64_t pointerIndex{};
     ~DrawTextData(){
-        delete msg;
+        delete[] msg;
     }
 };
 struct CmdChangeFontData{
@@ -92,7 +92,7 @@ void Render::DrawInstance(const Float2& pos,const Float4& color,const Float2& si
     drawData->textureIndex = textureIndex;
     //TODO complete the draw list
 
-    cmd.data = drawData;
+            cmd.data = drawData;
     cmd.type = CmdTypes::DRAWINSTANCED;
     m_CommandBuffer[m_CurrentFrame].AddCmd(cmd);
 }
@@ -296,4 +296,34 @@ void Render::FinishRenderGeometry(){
 
 }
 Render::~Render(){
+    for(uint32_t d =0 ;d  < MAX_FRAME_DRAWS;d++)
+    for(uint32_t i=0 ; i < m_CommandBuffer[d].Size();i++){
+        CmdCommand& currentCmd = m_CommandBuffer[d].Current();
+        switch(currentCmd.type){
+            case CmdTypes::SETSCISSOR:{
+                delete (ScissorData*)currentCmd.data;
+                break;
+            }
+            case CmdTypes::DRAWTEXT:{
+                delete (DrawTextData*)currentCmd.data;
+                break;
+            }
+            case CmdTypes::DRAWINSTANCED:{
+                delete (DrawDataInstanced*)currentCmd.data;
+                break;
+            }
+            case CmdTypes::DRAW:{
+                delete (DrawData*)currentCmd.data;
+                break;
+            }
+            case CmdTypes::CHANGEFONT:{
+                delete (CmdChangeFontData*)currentCmd.data;
+                break;
+            }
+            default:{
+                Core::Log(ErrorType::Warning,"Invalid type Render::~Render() type=",(uint32_t)currentCmd.type);
+            }
+        }
+        m_CommandBuffer[d].Next();
+    }
 }

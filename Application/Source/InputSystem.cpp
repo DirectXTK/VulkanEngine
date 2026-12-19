@@ -91,16 +91,24 @@ void WindowResizeCallback(GLFWwindow* window,int width,int height){
 	Application::GetRenderer()->OnWindowResize(width,height);
 	g_InputSystem->DispatchEvent(event);
 }
+void MouseMoveCallback(GLFWwindow* window,double xpos,double ypos){
+	MouseMoveEvent event{};
+	event.Pos = {(float)xpos,(float)ypos};
+	assert(g_InputSystem!= nullptr);
+	Application::DispatchEvent(event);
+}
 void InputSystem::Init(GLFWwindow* window){
-			m_CurrentWindow = window;
-			g_InputSystem = this;
-			//glfwSetInputMode(m_CurrentWindow,GLFW_STICKY_MOUSE_BUTTONS,1);
+	m_CurrentWindow = window;
+	g_InputSystem = this;
+	//glfwSetInputMode(m_CurrentWindow,GLFW_STICKY_MOUSE_BUTTONS,1);
 	glfwSetScrollCallback(m_CurrentWindow,scroll_callback);
 	glfwSetMouseButtonCallback(m_CurrentWindow, MouseButtonCallBack);
 	glfwSetKeyCallback(m_CurrentWindow, KeyCallBack);
 	glfwSetWindowCloseCallback(m_CurrentWindow, WindowCloseCallback);
 	glfwSetWindowSizeCallback(m_CurrentWindow,WindowResizeCallback);
 	glfwSetScrollCallback(m_CurrentWindow,ScrollCallback);
+	
+	//glfwSetCursorPosCallback(m_CurrentWindow,MouseMoveCallback);
 
 	InitKeyboard();
 }

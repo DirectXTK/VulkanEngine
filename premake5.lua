@@ -1,6 +1,6 @@
 workspace "VulkanEngine"
     architecture "x64"
-    cppdialect "C++17"
+    cppdialect "C++20"
     characterset ("Unicode")
     toolset "clang"
     buildoptions { "-MP"}

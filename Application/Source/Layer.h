@@ -25,6 +25,7 @@ protected:
 
     LayerController* m_Controller{};
     std::string m_LayerName{};
+    bool m_IsPaused{false};
 public:
 };
 class LayerController{
@@ -64,9 +65,8 @@ class LayerController{
         void QueueTransition(Layer* initial,Layer* transitioned){m_CommandQueue.emplace(initial,transitioned,QueueType::TRANSITION);}
         void RunQueue();
     private:
-
-    void RemoveLayer(Layer* layer);
-
+        void OnPauseEvent(PauseEvent& event);
+        void RemoveLayer(Layer* layer);
 
     std::queue<TransitionData> m_CommandQueue{};
     std::vector<Layer*> m_Layers{};

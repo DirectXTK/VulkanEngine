@@ -63,8 +63,7 @@ class Render{
             if(m_CurrentCmdIndex >= m_Commands.size() )
             {
                 Core::Log(ErrorType::Error,"Index is out of bounds CmdBuffer::Current()");
-                CmdCommand cmd{};
-                return cmd;
+                return m_Commands[0];
             }
             #endif
             

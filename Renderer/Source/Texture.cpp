@@ -5,7 +5,6 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb-master/stb_image.h"
 #include "stb-master/stb_image_write.h"
-
 uint32_t CalculateBytesPerPixel(VkFormat format){
 		switch(format){
 			case VK_FORMAT_R8G8B8A8_UNORM:
@@ -89,6 +88,10 @@ Texture::Texture(Context context, const TextureCreateInfo& createInfo ,std::stri
 	m_TextureType = type;
 	uint64_t Width{}, Height{};
 	m_Context = context;
+	#ifdef DEBUG_TEXTURE
+		m_TexturePath = Path;
+		Core::Log("Created",Path);
+	#endif
 	//Loads texture normaly
 	if (Extension == "png") {
 		unsigned char* InitData = LoadTextureDataFromFile(Path,&Width,&Height);
@@ -232,10 +235,15 @@ Texture::~Texture()
 		delete m_TextureAtlasData;
 	}
 	#ifdef DEBUG
-		if(!m_Image) Core::Log(ErrorType::Warning,"Image was nullptr{~Texture()}");
+		if(!m_Image) 
+		Core::Log(ErrorType::Warning,"Image was nullptr{~Texture()}");
 		if(!m_DeviceMemory) Core::Log(ErrorType::Warning,"DeviceMemory was nullptr{~Texture()}");
 		if(!m_Sampler) Core::Log(ErrorType::Warning,"Sampler was nullptr{~Texture()}");
 		if(!m_ImageView) Core::Log(ErrorType::Warning,"ImageView was nullptr{~Texture()}");
+	#endif
+
+	#ifdef DEBUG_TEXTURE
+		Core::Log("Destroyed",m_TexturePath);
 	#endif
 
 	vkDestroyImage(m_Context->Device,m_Image,nullptr);

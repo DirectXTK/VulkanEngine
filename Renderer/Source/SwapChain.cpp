@@ -22,7 +22,7 @@
              createinfo.imageFormat =surfaceformat.format;
              createinfo.surface = m_Surface;
              createinfo.imageColorSpace = surfaceformat.colorSpace;
-             createinfo.presentMode = presentation;
+             createinfo.presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
              createinfo.imageExtent = extent;
              createinfo.minImageCount = imageCount;
              createinfo.imageArrayLayers =1;
@@ -67,6 +67,7 @@
             Images.resize(ImageCount);
             vkGetSwapchainImagesKHR(m_Context->Device,m_SwapChain,&ImageCount,Images.data());
             for(uint32_t i =0;i < ImageCount;i++){
+              
 
                 m_SwapChainImages[i]= new Texture(m_Context,surfaceformat.format,Images[i],extent);
             
