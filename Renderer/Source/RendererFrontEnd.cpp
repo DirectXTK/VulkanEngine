@@ -168,7 +168,15 @@ Render:
     switch(cmd.type){
         case CmdTypes::DRAW:{
             DrawData* data=(DrawData*)cmd.data;
-            m_Renderer->DrawQuad({data->pos.x,data->pos.y,0.0f},data->color,data->size,data->textureID,data->id.ID,data->textureIndex);
+            Asset<Texture> texture;
+            if(data->textureID != 0)
+                texture  = Application::GetAssetManager()->GetAsset<Texture>(data->textureID);
+            uint32_t textureSlot{0};
+            if(texture){
+                m_Renderer->SubmitBufferToTextureCopy(texture);
+                textureSlot = texture.GetData()->GetTextureSlot();
+            }
+            m_Renderer->DrawQuad({data->pos.x,data->pos.y,0.0f},data->color,data->size,0,data->id.ID,data->textureIndex);
             delete data;
 
             break;

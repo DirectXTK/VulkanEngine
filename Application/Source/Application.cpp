@@ -537,7 +537,7 @@ void Application::Run(){
     
         double end = Time::GetTimeNs();
         using namespace std::chrono_literals;
-        std::this_thread::sleep_for(10ms);
+       // std::this_thread::sleep_for(10ms);
 
 
     }

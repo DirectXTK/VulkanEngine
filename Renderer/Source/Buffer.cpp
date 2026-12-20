@@ -30,7 +30,12 @@
         }
         void Buffer::UploadToBuffer(VkDevice device, void* data, uint64_t Size,uint64_t Offset)
         {
-            void* map{};
+            #ifdef DEBUG
+            if(!data)
+                Core::Log(ErrorType::Error,"Buffer::UploadToBuffer data was nullptr");
+            #endif
+            
+                void* map{};
                if(Size ==0)
                      Size = m_BufferSize;
             VULKANDEBUG(vkMapMemory(device, m_Memory, Offset, Size, 0, &map),"Failed to map memory(Buffer::UploadToBuffer)");
@@ -69,6 +74,7 @@
              return Ret;
     }
     Buffer::~Buffer(){
+
         vkDestroyBuffer(m_Device,m_Buffer,nullptr);
         vkFreeMemory(m_Device,m_Memory,nullptr);
     }

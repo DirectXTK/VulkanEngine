@@ -5,42 +5,16 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb-master/stb_image.h"
 #include "stb-master/stb_image_write.h"
-uint32_t CalculateBytesPerPixel(VkFormat format){
-		switch(format){
-			case VK_FORMAT_R8G8B8A8_UNORM:
-				return 4;
-			case VK_FORMAT_R8G8B8A8_UINT:
-				return 4;
-			case VK_FORMAT_R8G8B8_UINT:
-				return 3;
-			case VK_FORMAT_R8G8_UNORM:
-				return 2;
-			case VK_FORMAT_R8G8_UINT:
-				return 2;
-			case VK_FORMAT_R8_UNORM:
-				return 1;
-			case VK_FORMAT_R8_UINT:
-				return 1;
-			case VK_FORMAT_R32G32_UINT:
-				return 8;
-			case VK_FORMAT_D24_UNORM_S8_UINT: 
-				return 4;
-			case VK_FORMAT_D32_SFLOAT_S8_UINT:
-				return 8;
-			case VK_FORMAT_B8G8R8A8_UNORM:
-				return 4;
-			default :{
-				Core::Log(ErrorType::Error,"CalculateBytesPerPixel invalid type.Type = ",(uint32_t)format);
-			}
-		}
-		return 0;
-}
-	Texture::Texture(Context context, const TextureCreateInfo& createInfo,const TextureType& type){
+#include "Renderer.h"
+#include "Application.h"
+Texture::Texture(Context context, const TextureCreateInfo& createInfo,const TextureType& type){
+		m_DeleteDataAfterUpload = createInfo.DeleteDataAfterUpload;
+		m_TextureID = context->mRenderer->GenerateTextureID();
 		m_Context = context;
 		m_TextureType = type;
 		m_Width = createInfo.Width;
 		m_Height = createInfo.Height;
-		m_ChannelCount = CalculateBytesPerPixel(createInfo.Format);
+		m_ChannelCount = Core::CalculateBytesPerPixel(createInfo.Format);
 		switch(type){
 			case TextureType::Texture:{
 			CreateTexture(createInfo.Format,createInfo.SharingMode,createInfo.ImageTilling,VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT,createInfo.MemoryPropertyFlags,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,createInfo.Pixels);
@@ -68,13 +42,14 @@ uint32_t CalculateBytesPerPixel(VkFormat format){
 	}
 
 	Texture::Texture(Context context,VkFormat format,VkImage image,VkExtent2D extent){
+		m_TextureID = context->mRenderer->GenerateTextureID();
 		m_Context = context;
 		m_Image = image;
 		m_TextureType = TextureType::SwapChainImage;
 		m_AspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
 		m_Width = extent.width;
 		m_Height  = extent.height;
-		m_ChannelCount = CalculateBytesPerPixel(format);
+		m_ChannelCount = Core::CalculateBytesPerPixel(format);
 		CreateView(format,m_AspectMask,m_Context->Device);
 	}
 	Texture::Texture(Texture* texture, uint32_t TextureIndex){
@@ -84,6 +59,8 @@ uint32_t CalculateBytesPerPixel(VkFormat format){
 	}
 Texture::Texture(Context context, const TextureCreateInfo& createInfo ,std::string Path,TextureType type)
 {
+	m_DeleteDataAfterUpload = createInfo.DeleteDataAfterUpload;
+	m_TextureID = context->mRenderer->GenerateTextureID();
 	std::string Extension= Core::GetFileExtension(Path);
 	m_TextureType = type;
 	uint64_t Width{}, Height{};
@@ -99,10 +76,10 @@ Texture::Texture(Context context, const TextureCreateInfo& createInfo ,std::stri
 			m_Width = Width;
 			m_Height =Height;
 
-
+			Core::Log("Work here");
 			CreateTexture(createInfo.Format,createInfo.SharingMode,createInfo.ImageTilling,createInfo.ImageUsageFlags,createInfo.MemoryPropertyFlags,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,InitData);
 
-			free(InitData);
+			//free(InitData);
 		}
 		
 	}//Loads texture as an atlas
@@ -115,7 +92,7 @@ Texture::Texture(Context context, const TextureCreateInfo& createInfo ,std::stri
 			//creates the parent and child textures.
 			CreateTextureAtlasAndParent(Path,Width,Height);
 		
-			free(InitData);
+			//free(InitData);
 		}
 	}
 }
@@ -202,61 +179,26 @@ void Texture::TrasitionFormat(bool Write,VkImageLayout OldLayout, VkImageLayout 
 	m_Layout = NewLayout;	
 
 }
-void Texture::CopyFromBuffer(Context context, void* data,uint64_t dataSize, VkCommandBuffer commandbuffer){
-	VkBufferImageCopy region{  };
-	region.bufferOffset = 0;
-	region.bufferImageHeight = 0;
-	region.bufferRowLength = 0;
-
-	region.imageExtent.width = m_Width;
-	region.imageExtent.height =m_Height;
-	region.imageExtent.depth = 1;
-
-	region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-	region.imageSubresource.mipLevel = 0;
-	region.imageSubresource.layerCount = 1;
-	region.imageSubresource.baseArrayLayer = 0;
-
-	BufferDesc desc{};
-	desc.Device = context->Device;
-	desc.SizeBytes = dataSize;
-	desc.Usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-	desc.Physdevice = context->PDevice;
-	desc.Memoryflags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
-	Buffer* buffer = new Buffer(desc);
-	context->TempBuffer.push_back(buffer);
-	buffer->UploadToBuffer(context->Device,data,dataSize);
-
-	vkCmdCopyBufferToImage(commandbuffer, *buffer->GetBuffer(), m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
-
-
+void Texture::SetTextureState(const TextureState& state){
+	if(state == TextureState::READY)
+	{
+		if(m_DeleteDataAfterUpload)
+			delete m_PixelData;
+	}
+	m_State = state;
 }
-void Texture::CopyFromBuffer(VkDevice device, Buffer* srcbuffer, VkCommandBuffer commandbuffer)
-{
-	VkBufferImageCopy region{  };
-	region.bufferOffset = 0;
-	region.bufferImageHeight = 0;
-	region.bufferRowLength = 0;
-
-	region.imageExtent.width = m_Width;
-	region.imageExtent.height =m_Height;
-	region.imageExtent.depth = 1;
-
-	region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-	region.imageSubresource.mipLevel = 0;
-	region.imageSubresource.layerCount = 1;
-	region.imageSubresource.baseArrayLayer = 0;
-
-
-
-	vkCmdCopyBufferToImage(commandbuffer, *srcbuffer->GetBuffer(), m_Image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
-
-
+void Texture::Upload(void* data){
+	m_State = TextureState::PENDINGUP;
+	m_PixelData = (char*)data;
+	m_Context->mRenderer->SubmitBufferToTextureCopy(this);
 }
 
 
 Texture::~Texture()
 {	
+	if(m_State == TextureState::PENDINGUP){
+		Core::Log(ErrorType::Error,"Texture was destroyed during upload phase");
+	}
 	if(m_TextureAtlasData){
 		if(m_TextureAtlasData->Data)
 			delete[] m_TextureAtlasData->Data;
@@ -373,7 +315,7 @@ void Texture::CreateTexture(VkFormat format,VkSharingMode shareMode,VkImageTilin
 {
 	static float Anisotropy{ 0 };
 	
-	VkDeviceSize texturesize = m_Width * m_Height * CalculateBytesPerPixel(format);
+	VkDeviceSize texturesize = m_Width * m_Height * Core::CalculateBytesPerPixel(format);
 	//create stagging buffer
 	BufferDesc bufferdesc{};
 	bufferdesc.Device = m_Context->Device;
@@ -386,23 +328,10 @@ void Texture::CreateTexture(VkFormat format,VkSharingMode shareMode,VkImageTilin
 	m_Layout = finalLayout;
 
 
-	if(initData||m_TextureType == TextureType::Texture){
-		Buffer* stagging= new Buffer(bufferdesc);
-		m_Context->TempBuffer.push_back(stagging);
+	if(initData&&m_TextureType == TextureType::Texture){
 		CreateImageAndView(format,shareMode,imageTilling,VK_IMAGE_USAGE_TRANSFER_DST_BIT|usageFlags, memoryPropertyFlags,initLayout,aspectFlagBits);
 
-	stagging->UploadToBuffer(m_Context->Device, initData, texturesize);
-
-	//Create texture and view
-
-
-	TrasitionFormat(true,VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, m_Context->TransferCommandBuffer);
-
-
-	CopyFromBuffer(m_Context->Device, stagging,m_Context->TransferCommandBuffer);
-
-	TrasitionFormat(false,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, finalLayout, m_Context->TransferCommandBuffer);
-
+		Upload(initData);
 	}
 	else{
 		CreateImageAndView(format,shareMode,imageTilling,usageFlags, memoryPropertyFlags,initLayout,aspectFlagBits);

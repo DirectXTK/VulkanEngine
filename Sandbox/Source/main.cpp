@@ -16,7 +16,7 @@ int main() {
 	specs.WindowHeight = 800;
 	specs.WindowWidth = 800;
 	specs.ClearColor = { 0.5f,0.5f,0.5f,1.0f };
-	specs.RendererDebugging = true;
+	specs.RendererDebugging = false;
 	specs.IsWindowResizable = false;
 	specs.ApplicationVersion = 0.001f;
 	specs.AppDebugging = false;

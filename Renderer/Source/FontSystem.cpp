@@ -795,11 +795,9 @@ Asset<Font> FontSystem::ReRenderFaces(GUUID fontID,const std::string& fontName)
 		desc.Usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT|VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
 
 		Buffer* buffer =new Buffer(desc);
-		context->TempBuffer.push_back(buffer);
+		context->TempBuffer->push_back(buffer);
 		buffer->UploadToBuffer(context->Device,AtlasMapBitmap,0);
-		texture->TrasitionFormat(true,VK_IMAGE_LAYOUT_UNDEFINED,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,context->TransferCommandBuffer);
-		texture->CopyFromBuffer(context->Device,buffer,context->TransferCommandBuffer);
-		texture->TrasitionFormat(false,VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,context->TransferCommandBuffer);
+		texture->Upload(AtlasMapBitmap);
 		
 	}
 	delete[] AtlasMapBitmap;

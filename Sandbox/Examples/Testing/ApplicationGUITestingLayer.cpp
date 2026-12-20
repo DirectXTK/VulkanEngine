@@ -22,14 +22,16 @@ void ApplicationGUITestingLayer::OnUpdate(double deltaTime){
         m_RocketShip.Velocity.y+=Gravity;
     }
 
+    
 }
 void ApplicationGUITestingLayer::OnDestroy(){
 
 }
 void ApplicationGUITestingLayer::OnCreate(){
-    return;
-    uint32_t pixels{0xFFFFFFFF};
-    uint32_t width{1},height{1};
+   static  uint32_t pixels[]={
+        {0xFFFFFFFF},{0xFFF00FFF},{0xFF00FFFF},{0xFFFFFF00}
+    };
+    uint32_t width{2},height{2};
 
 
 
@@ -37,20 +39,40 @@ void ApplicationGUITestingLayer::OnCreate(){
     TextureCreateInfo createInfo{};
     createInfo.Width = width;
     createInfo.Height = height;
-    createInfo.Pixels = &pixels;
+    createInfo.Pixels = pixels;
 
     texture = new Texture(Application::GetRenderer()->GetContext(),createInfo,TextureType::Texture);
-    //texture->CopyFromBuffer(Application::GetRenderer()->GetContext(),&pixels,width*height*sizeof(uint32_t),Application::GetRenderer()->GetContext()->TransferCommandBuffer);
-   m_GeneratedTexture =  Application::GetAssetManager()->LoadAsset<Texture>(texture,AssetType::TEXTURE,"MAP");
+    texture->Upload(pixels);
+    m_GeneratedTexture = Application::GetAssetManager()->LoadAsset<Texture>(texture,AssetType::TEXTURE,"Map");
+
+
+
+    Asset<Texture> temp = Application::GetAssetManager()->LoadAssetPerma<Texture>(texture,AssetType::TEXTURE,"Map2");
 }
 void ApplicationGUITestingLayer::GenerateAsteriods(){
 
 }
 void ApplicationGUITestingLayer::OnRender(double deltaTime){
+    Render* render = Application::GetRender();
+    render->DrawQuad({0.0f,0.0f},{1.0f,1.0f,1.0f,1.0f},{0.1f,0.1f},0,m_GeneratedTexture.GetID(),0);
+    render->DrawQuad({0.5f,0.0f},{1.0f,1.0f,1.0f,1.0f},{0.1f,0.1f},0,Core::GetStringHash("Map2"),0);
+    return;
+  uint32_t pixels[]={
+        {0xFFFFFFFF},{0xFFFFFFFF},{0xFF00FFFF},{0xFFFFFF00}
+    };
+    uint32_t width{2},height{2};
+
+
+
+    Texture* texture{};
+    TextureCreateInfo createInfo{};
+    createInfo.Width = width;
+    createInfo.Height = height;
+    Texture* text = m_GeneratedTexture.GetData();
+//    text->CopyFromBuffer(pixels,width*height*4);
     if(m_PlayingGame){
         Render* render = Application::GetRender();
         GenerateAsteriods();
-        Core::Log("WDwad");
 
 
         render->DrawQuad(m_RocketShip.Position,{1.0f,1.0f,1.0f,1.0f},m_RocketShip.Size,0);
@@ -78,6 +100,7 @@ void CheckIfTextIsEntered(char* buffer,uint64_t bufferSize,std::string& stream){
     }
 }
 void ApplicationGUITestingLayer::OnGUI(){
+    return;
     GUIRenderer& gui = *Application::GetGUIRenderer();
 
     if(m_PlayingGame)
@@ -88,7 +111,7 @@ void ApplicationGUITestingLayer::OnGUI(){
     GUI::BorderStyle border{};
     border.DrawBorder = true;
     border.BorderColor = {0.f,0.f,0.f,0.5f};
-    border.BorderWidth = 0.01f;
+    border.BorderWidth = 0.01f; 
     Application::GetRender()->SetFont(Asset<Font>(),12,{1.0f,1.0f,1.0f,1.0f});
 
     gui.Panel("MainMenu",{0.0f,0.0f},{1.0f,1.0f,1.0f,m_Alpha},{1.0f,1.0f},Core::GetStringHash("Examples/Textures/windowXP"));
@@ -126,7 +149,7 @@ void ApplicationGUITestingLayer::OnGUI(){
     gui.EndPanel();
 
     gui.EndPanel();
-   // gui.Quad({0.0f,0.0f},{0.1f,0.1f},{1.0f,1.0f,1.0f,1.0f},m_GeneratedTexture.GetID());
+    gui.Quad({0.0f,0.0f},{0.1f,0.1f},{1.0f,1.0f,1.0f,1.0f},m_GeneratedTexture.GetID());
 
 
     Application::GetRender()->SetFont(Asset<Font>(),0,{0.0f,0.0f,0.0f,1.0f});

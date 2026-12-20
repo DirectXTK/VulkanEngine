@@ -90,5 +90,35 @@ namespace Core{
                 return true;
             return false;
         }
+        uint32_t CalculateBytesPerPixel(VkFormat format){
+		switch(format){
+			case VK_FORMAT_R8G8B8A8_UNORM:
+				return 4;
+			case VK_FORMAT_R8G8B8A8_UINT:
+				return 4;
+			case VK_FORMAT_R8G8B8_UINT:
+				return 3;
+			case VK_FORMAT_R8G8_UNORM:
+				return 2;
+			case VK_FORMAT_R8G8_UINT:
+				return 2;
+			case VK_FORMAT_R8_UNORM:
+				return 1;
+			case VK_FORMAT_R8_UINT:
+				return 1;
+			case VK_FORMAT_R32G32_UINT:
+				return 8;
+			case VK_FORMAT_D24_UNORM_S8_UINT: 
+				return 4;
+			case VK_FORMAT_D32_SFLOAT_S8_UINT:
+				return 8;
+			case VK_FORMAT_B8G8R8A8_UNORM:
+				return 4;
+			default :{
+				Core::Log(ErrorType::Error,"CalculateBytesPerPixel invalid type.Type = ",(uint32_t)format);
+			}
+		}
+		return 0;
+}
 
 }

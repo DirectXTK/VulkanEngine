@@ -42,6 +42,8 @@ class Render{
     //make this protected
     void UpdateContent();
 
+    uint32_t GetFrameIndex(){return m_CurrentFrame;}
+
 
     ~Render();
 

@@ -28,7 +28,6 @@ void RendererLoop(Renderer* renderer,GUIRenderer* gui,Render* render){
                // renderer->SetRendererThreadFrameTime((float)deltaTime);
                timePassed = 0;
             }
-            std::this_thread::sleep_for(10ms);
             double deltaTime = (Time::GetTimeNs()-start)/1000000.f;
             timePassed+=deltaTime;
             Application::SetRendererThreadFrameTime(deltaTime);

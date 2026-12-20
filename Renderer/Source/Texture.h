@@ -16,7 +16,9 @@ struct TextureCreateInfo {
 	uint32_t Height{};
 	uint32_t ChannelCount{};
 	void* Pixels{};
+	bool DeleteDataAfterUpload{true};
 };
+enum class TextureState{NONE,PENDINGUP,READY};
 enum class TextureType{UNDIFINED,Custom,Texture,TextureAtlas,ColorAttachment,DepthStencilAttachment,SwapChainImage};
 enum class TextureCreateFlagBits {
 	DEFAULT=0,CREATEATLAS=2,
@@ -52,8 +54,12 @@ public:
 
 
 	void TrasitionFormat(bool Write,VkImageLayout OldLayout, VkImageLayout NewLayout, VkCommandBuffer CommandBuffer);
-	void CopyFromBuffer(VkDevice device, Buffer* srcbuffer, VkCommandBuffer commandbuffer);
-	void CopyFromBuffer(Context context, void* data,uint64_t dataSize, VkCommandBuffer commandbuffer);
+
+	void Upload(void* data);
+	void SetTextureState(const TextureState& state);
+	void* GetPixelData(){return m_PixelData;}
+	TextureState GetUploadState(){return m_State;}
+
 
 	VkImageView GetImageView() { return m_ImageView; }
 	VkImage GetImage() { return m_Image; }
@@ -86,6 +92,11 @@ public:
 	VkFormat GetFormat(){return m_ImageFormat;}
 	VkImageLayout GetImageLayout(){return m_Layout;}
 
+	
+	void SetTextureSlot(uint32_t slot){m_TextureSlot = slot;}
+	uint32_t GetTextureSlot(){return m_TextureSlot;}
+	uint32_t GetTextureID(){return m_TextureID;} 
+
 	bool IsAtlas(){ if(m_TextureAtlasData)return true; return false;}
 
 	~Texture();
@@ -99,8 +110,8 @@ private:
 	void CreateTextureAtlasAndParent(const std::string& MetaData,uint64_t Width,uint64_t Height);
 
 
-
-	
+	char* m_PixelData{};
+	TextureState m_State{};
 	//Atlas data
 	TextureAtlasData* m_TextureAtlasData{nullptr};
 	uint32_t m_TextureCount{};
@@ -121,6 +132,10 @@ private:
 	VkImageAspectFlagBits m_AspectMask{};
 	uint32_t m_TextureIndex{};
 	TextureType m_TextureType{};
+
+	uint32_t m_TextureID{};
+	uint32_t m_TextureSlot{};
+	bool m_DeleteDataAfterUpload{true};
 	//Debug stuff
 	#ifdef DEBUG_TEXTURE
 	std::string m_TexturePath{"NONE"};

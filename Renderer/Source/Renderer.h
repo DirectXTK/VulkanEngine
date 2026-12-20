@@ -24,11 +24,13 @@
 
 #include "Particle.h"
 
+#define MAXTEXTUREUPLOADPENDING 1024
+#define TEXTURESTAGGINGBUFFERSIZE MAXTEXTUREUPLOADPENDING*1024*5*5*5
 
 class InputSystem;
 class AssetManager;
 struct Vertex{
-    Float3 Position{};
+    Float3 Position{};  
 	Float4 Color{};
 	uint64_t ID{0};
 	Float2 TexCoords{ 0.0f,0.0f };
@@ -70,7 +72,7 @@ public:
 
 
     //
-    void DrawQuad(Float3 Position, Float4 Color, Float2 Size, GUUID TextureHandle, uint64_t ID, int TextureIndex = -1);
+    void DrawQuad(Float3 Position, Float4 Color, Float2 Size, uint32_t textureSlot, uint64_t ID, int TextureIndex = -1);
     //void DrawQuadWithAtlas(Float3 Position, Float4 Color, Float2 Size, GUUID textureatlas, uint64_t ID, uint64_t TextureIndex);
     void DrawQuad(Float3 Position, Float4 Color, Float2 Size, Animator Animation, uint64_t ID);
 
@@ -125,9 +127,14 @@ public:
     void SetApplicationThreadFrameTime(float deltaTime);
     void WaitForIdle();
 
+    void SubmitBufferToTextureCopy(Asset<Texture> texture);
+    void SubmitBufferToTextureCopy(Texture* texture);
+
     bool IsShuttingDown(){return m_IsShuttingDown;}
     uint32_t FrameInFlight(){return m_FrameInFlight;}
 
+    //Texture
+    uint32_t GenerateTextureID(){m_CurrentTextureID++;return m_CurrentTextureID;}
 
     void OnEvent(Event& event);
 
@@ -155,6 +162,7 @@ private:
 
     void DrawBatch();
     void SubmitDrawParticleCommands();
+    void RunBufferCopyCommands();
 
 
     void CreateNewBufferForBatch(std::vector<Buffer*>& VertexBuffers, std::vector<Buffer*>& Stagging);
@@ -218,6 +226,8 @@ private:
     VkQueue m_PresentationQ{};
     //pools
     CommandPool m_GraphicsPool{};
+    //currently for only one thread and used by the user.
+    CommandPool m_ThreadCommandPool{};
 
     VkPipelineLayout m_PipelineLayout{};
     VkPipeline m_Pipeline{};
@@ -265,6 +275,25 @@ private:
     void CreateSamaphore();
 
     std::vector<Asset<Shader>> m_CurrentlyLoadedShaders{};
+    //Textures
+    struct TextureEntries{
+        VkImage image{};
+        uint32_t descSlot{};
+        uint32_t id{0};
+    };
+    std::array<TextureEntries,MAXTEXTUREUPLOADPENDING> m_TextureEntries[MAX_FRAME_DRAWS]{};
+
+    std::array<Texture*,MAXTEXTUREUPLOADPENDING> m_PendingTextureEntries[MAX_FRAME_DRAWS]{};
+    std::atomic<uint32_t> m_PendingTextureEntryCount[MAX_FRAME_DRAWS]{};
+
+    //Generated texture ids inc when creating each text.
+    uint32_t m_CurrentTextureID{0};
+    uint32_t m_CurrentTextureEntryIndex{};
+    Buffer* m_TextureTransferBuffer[MAX_FRAME_DRAWS];
+    uint32_t m_UsedTextureSlotCount{1};
+    VkSampler m_UploadedSampler[MAXTEXTUREUPLOADPENDING]{};
+    VkImageView m_UploadedImageView[MAXTEXTUREUPLOADPENDING]{};
+
 
     //One frame data
     //Vertices for quads
@@ -391,6 +420,7 @@ private:
     float m_RenderThreadFrameTime{};
     uint32_t m_FrameInFlight{0};
     bool m_IsShuttingDown{false};
+    
 
 
     AssetManager* m_AssetManager{}; 

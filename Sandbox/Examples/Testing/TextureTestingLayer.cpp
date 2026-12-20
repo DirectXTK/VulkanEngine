@@ -90,7 +90,7 @@ void TextureTestingLayer::OnUpdate(double DeltaTime)
 
 
 	for (uint32_t i = 0; i < m_Units.size(); i++) {
-		renderer->DrawQuad(m_Units[i].Position, { 1.0f,1.0f,1.0f,1.0f }, { 0.04f,0.04f },m_Units[i].TextureHandle, 0,m_Units[i].TextureIndex);
+	//	renderer->DrawQuad(m_Units[i].Position, { 1.0f,1.0f,1.0f,1.0f }, { 0.04f,0.04f },m_Units[i].TextureHandle, 0,m_Units[i].TextureIndex);
         
 
 	}

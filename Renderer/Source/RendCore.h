@@ -50,5 +50,6 @@ struct SwapChainDetails{
         bool IsFrustomCullable(const Float2& cameraPos,const Float2& cameraSize,float aspectRatio,const Float2& pos,const Float2& size);
 
         bool IsShaderExtension(const std::string& extension);
+        uint32_t CalculateBytesPerPixel(VkFormat format);
     }
 
